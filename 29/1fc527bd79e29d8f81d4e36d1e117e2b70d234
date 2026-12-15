@@ -1,0 +1,27 @@
+astro.config.mjs
+  s_a991a0ca09979c::t_171b53cf5223c2 23
+src/components/Prose.astro
+  s_a991a0ca09979c::t_a917d06011f41f 127-128
+src/lib/remark-obsidian-assets.mjs
+  s_a991a0ca09979c::t_4210dc4666e3f6 50
+src/lib/remark-wikilinks.mjs
+  s_a991a0ca09979c::t_7bead4807cf05b 44-49,51,55,58-61
+src/lib/vault-index.mjs
+  s_a991a0ca09979c::t_fd407b632d4f04 18-19,22,24,37-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612110018.113",
+  "base_commit_sha": "291fc527bd79e29d8f81d4e36d1e117e2b70d234",
+  "prompts": {},
+  "sessions": {
+    "s_a991a0ca09979c": {
+      "agent_id": {
+        "tool": "deepseek-harness",
+        "id": "session-3bb8989d-46a3-4066-b070-9d6a655a7ea3",
+        "model": "glm-5.4-nexus"
+      },
+      "human_author": "ShallowDr1Am <邮箱[1].个人.邮箱>"
+    }
+  }
+}
