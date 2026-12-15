@@ -1,0 +1,37 @@
+astro.config.mjs
+  s_a991a0ca09979c::t_b25dbab3e06e21 6,20
+package.json
+  s_a991a0ca09979c::t_c65616f4877c32 14
+scripts/clean-content-cache.mjs
+  s_a991a0ca09979c::t_dbb7eba6c5537b 1-20
+src/components/Prose.astro
+  s_a991a0ca09979c::t_1a6804d3f27fa2 112-124
+src/content.config.ts
+  s_a991a0ca09979c::t_487d2b3702c5cc 3,7-8,14
+src/lib/notes.test.mjs
+  s_a991a0ca09979c::t_351bac0230e74a 2,6-9,14-20,25,29,32,42,44-45,48,52-53,56-59,62-64,66,68-74
+src/lib/notes.ts
+  s_a991a0ca09979c::t_c8bbbb3cf8f212 5-8,11-12,16-33,55-60,62,69,72,77,82-86,88-89,92-94,114,120-124,128-133
+src/pages/index.astro
+  s_a991a0ca09979c::t_1bdcdfd369f8b9 6,13,15,130
+src/pages/notes/[...slug].astro
+  s_a991a0ca09979c::t_4bdf456d03d9ce 5,26
+src/pages/notes/index.astro
+  s_a991a0ca09979c::t_19398828bfa5a3 4,10-12,15,31-32,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612110018.113",
+  "base_commit_sha": "4efac22b8b48b54543c7217cd27e9d38892c8c09",
+  "prompts": {},
+  "sessions": {
+    "s_a991a0ca09979c": {
+      "agent_id": {
+        "tool": "deepseek-harness",
+        "id": "session-3bb8989d-46a3-4066-b070-9d6a655a7ea3",
+        "model": "glm-5.4-nexus"
+      },
+      "human_author": "zhouyongqiang <zhouyongqiang@didiglobal.com>"
+    }
+  }
+}
