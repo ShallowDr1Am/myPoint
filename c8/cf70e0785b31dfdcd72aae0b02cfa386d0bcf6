@@ -1,0 +1,25 @@
+.github/workflows/deploy.yml
+  s_a991a0ca09979c::t_92905d22474b50 9-13,24-26,31-33
+.gitignore
+  s_a991a0ca09979c::t_ac411281b66a6e 26-30
+package-lock.json
+  s_a991a0ca09979c::t_67c4ef2c219e2c 2-3,8-9,11,19-22,27-31,33-37,39-62,64-68,86-143,185-194,211-220,307-379,384-394,1327-1347,2070-2079,2128-2145,2158-2355,2579-2611,2927-2950,3023-3032,3063-3069,3085-3101,3172-3194,3549-3555,3562-3571,4679-4688,4885-4891,4957-4972,5177-5193,5405-5422,5454-5470,5485-5500,5609,5630-5662,5682-5687,6092-6374,6394-6429,6436-6526,6549-6551
+package.json
+  s_a991a0ca09979c::t_810518d7de1398 2,4-6,11-14,16-18,21,31-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612110018.113",
+  "base_commit_sha": "c8cf70e0785b31dfdcd72aae0b02cfa386d0bcf6",
+  "prompts": {},
+  "sessions": {
+    "s_a991a0ca09979c": {
+      "agent_id": {
+        "tool": "deepseek-harness",
+        "id": "session-3bb8989d-46a3-4066-b070-9d6a655a7ea3",
+        "model": "glm-5.4-nexus"
+      },
+      "human_author": "zhouyongqiang <zhouyongqiang@didiglobal.com>"
+    }
+  }
+}
