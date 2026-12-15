@@ -13,16 +13,12 @@ interface Props {
   active?: "index" | "design" | "notes" | "about";
   nav: NavItem[];
 }
-import Sketch from "./Sketch.astro";
-import { star } from "../lib/sketch";
-
 const { active, nav } = Astro.props;
 ---
 
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" href={nav[0].href} aria-label="返回首页">
-      <Sketch paths={star()} viewBox="0 0 24 24" width={20} height={20} pathClass="draw" />
       <span class="name">Zhou Yongqiang</span>
       <span class="role">设计工程师</span>
     </a>
@@ -46,7 +42,7 @@ const { active, nav } = Astro.props;
     /* 不加背景。滚动态靠文字本身区分，不靠一层灰条 */
   }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: nowrap; }
-  .brand { display: inline-flex; align-items: center; gap: 10px; }
+  .brand { display: inline-flex; align-items: baseline; gap: 10px; }
 
   .brand .name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
   .brand .role { font-size: var(--text-sm); color: var(--ink-3); font-weight: 400; }
