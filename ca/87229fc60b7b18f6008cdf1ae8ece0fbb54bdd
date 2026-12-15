@@ -1,0 +1,37 @@
+design-system/mypoint/LEARNING-ROADMAP.md
+  s_a991a0ca09979c::t_4d702ffd703166 1-54
+src/components/LabGlyph.astro
+  s_a991a0ca09979c::t_455ea31d1388ec 6,14-16,19,23-28,33-36,39,42,47-77
+src/content/lab/week1-00-type-scale.md
+  s_a991a0ca09979c::t_4a60931d46a7ba 2
+src/content/lab/week1-01-spacing-air.md
+  s_a991a0ca09979c::t_24e1f21a2778b7 1-34
+src/content/lab/week1-02-whitespace-feel.md
+  s_a991a0ca09979c::t_77046905932588 1-33
+src/content/lab/week1-03-radius-scale.md
+  s_a991a0ca09979c::t_7cbb2bf7bd1d6e 1-31
+src/content/lab/week1-04-accent-restraint.md
+  s_a991a0ca09979c::t_287bf3fc02ad33 1-33
+src/content/lab/week1-05-audit-3-products.md
+  s_a991a0ca09979c::t_6067b6d7e30583 1-35
+src/pages/design/lab/index.astro
+  s_a991a0ca09979c::t_6c6a6ee2e595f6 8,10-12,30-49,59-63
+src/pages/index.astro
+  s_a991a0ca09979c::t_764127ff5c0b08 22,24,94,100,106,178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612110018.113",
+  "base_commit_sha": "ca87229fc60b7b18f6008cdf1ae8ece0fbb54bdd",
+  "prompts": {},
+  "sessions": {
+    "s_a991a0ca09979c": {
+      "agent_id": {
+        "tool": "deepseek-harness",
+        "id": "session-3bb8989d-46a3-4066-b070-9d6a655a7ea3",
+        "model": "glm-5.4-nexus"
+      },
+      "human_author": "zhouyongqiang <zhouyongqiang@didiglobal.com>"
+    }
+  }
+}
