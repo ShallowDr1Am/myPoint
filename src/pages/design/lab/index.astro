@@ -3,16 +3,17 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import LabGlyph from "../../../components/LabGlyph.astro";
 import { href } from "../../../lib/href";
+import { labKindLabel } from "../../../lib/notes";
 
 const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
-<BaseLayout title="Craft Lab" description="排版、色彩、动效、组件——每周一个碎片时间做的小实验。" active="design">
+<BaseLayout title="设计实验室" description="排版、色彩、动效、组件——每周一个碎片时间做的小实验。" active="design">
   <div class="wrap">
     <section class="head">
-      <p class="mono-label rise">Craft Lab · {labs.length} experiments</p>
-      <h1 class="display rise">Craft Lab</h1>
+      <p class="mono-label rise">设计实验室 · {labs.length} 个实验</p>
+      <h1 class="display rise">设计实验室</h1>
       <p class="lede rise">
         规则很简单：每周一个 20 分钟能做完的小实验，每次只改一个变量。
         实验不追求“完成度”，追求的是把一个判断做出来、放上去、回头看。
@@ -20,7 +21,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
     </section>
 
     {labs.length === 0 && (
-      <p class="empty">实验室还空着。<a href={href("/design/")}>回到 Design →</a></p>
+      <p class="empty">实验室还空着。<a href={href("/design/")}>回到设计与作品 →</a></p>
     )}
 
     <section class="wall">
@@ -28,7 +29,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
         <a class="cell" href={href(`/design/lab/${item.id}/`)}>
           <span class="vis"><LabGlyph kind={item.data.kind} index={i} /></span>
           <span class="cap">
-            <span class="mono-label">W{String(item.data.week).padStart(2, "0")} · {item.data.kind} · {fmt(item.data.date)}</span>
+            <span class="mono-label">第 {item.data.week} 周 · {labKindLabel(item.data.kind)} · {fmt(item.data.date)}</span>
             <span class="t">{item.data.title}</span>
             <span class="s">{item.data.summary}</span>
           </span>

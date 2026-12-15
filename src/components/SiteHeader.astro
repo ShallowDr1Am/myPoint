@@ -21,7 +21,7 @@ const { active, nav } = Astro.props;
   <div class="wrap bar">
     <a class="sig" href={href("/")} aria-label="返回首页">
       <span class="name">Zhou Yongqiang</span>
-      <span class="role">design engineer</span>
+      <span class="role">设计工程师</span>
     </a>
     <nav aria-label="主导航">
       <ul>
@@ -31,7 +31,7 @@ const { active, nav } = Astro.props;
           </li>
         ))}
       </ul>
-      <a class="ext" href="https://github.com/ShallowDr1Am" target="_blank" rel="me noopener">GitHub ↗</a>
+      <a class="ext" href="https://github.com/ShallowDr1Am" target="_blank" rel="me noopener">GitHub</a>
     </nav>
   </div>
 </header>
@@ -65,8 +65,7 @@ const { active, nav } = Astro.props;
   ul a, .ext {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
+    letter-spacing: 0.1em;
     color: var(--ink-3);
     transition: color var(--dur) var(--ease-out);
     padding-bottom: 2px;

@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WorkCover from "../components/WorkCover.astro";
 import LabGlyph from "../components/LabGlyph.astro";
-import { noteIdToSlug, noteTitle, categoryOf } from "../lib/notes";
+import { noteIdToSlug, noteTitle, categoryOf, NOTE_CATEGORY_LABEL } from "../lib/notes";
 import { href } from "../lib/href";
 
 const notes = await getCollection("notes");
@@ -27,7 +27,7 @@ const previewLabs = labs.slice(0, 5);
   <div class="wrap">
     <!-- ============ Hero：巨型衬线 + 缩进错位 ============ -->
     <section class="hero">
-      <p class="mono-label eyebrow rise">Portfolio · Shanghai · 2026</p>
+      <p class="mono-label eyebrow rise">作品集 · 上海 · 2026</p>
       <h1 class="display rise">
         <span>用工程的精度，</span>
         <span class="indent">做<em>有温度</em>的界面。</span>
@@ -38,9 +38,9 @@ const previewLabs = labs.slice(0, 5);
           现在正把业余时间投入到设计——这个站是我的作品、实验与笔记。
         </p>
         <p class="mono-meta">
-          <b>Focus</b> — Design Systems / Frontend Architecture / Visual Craft<br />
-          <b>Now</b> — 6 周设计学习计划 · Week 1 / 6<br />
-          <b>Stack</b> — React · Monorepo · Ant Design · Astro
+          <b>专注</b> — 设计系统 / 前端架构 / 视觉工艺<br />
+          <b>近况</b> — 6 周设计学习计划 · 第 1 / 6 周<br />
+          <b>技术栈</b> — React · Monorepo · Ant Design · Astro
         </p>
       </div>
     </section>
@@ -50,15 +50,15 @@ const previewLabs = labs.slice(0, 5);
       <a class="room" href={href("/design/")}>
         <span class="n">01</span>
         <div class="body">
-          <h2>Design<small>设计与作品</small></h2>
-          <p>精选案例、设计系统实践，以及每周更新的 Craft Lab 小实验。</p>
+          <h2>设计与作品<small>精选案例 · 设计实验室</small></h2>
+          <p>精选案例、设计系统实践，以及每周更新的设计小实验。</p>
         </div>
         <span class="arrow" aria-hidden="true">→</span>
       </a>
       <a class="room" href={href("/notes/")}>
         <span class="n">02</span>
         <div class="body">
-          <h2>Notes<small>笔记与文档</small></h2>
+          <h2>笔记与文档<small>前端知识库</small></h2>
           <p>CSS、浏览器、工程化——从 Obsidian 同步而来的前端知识库，持续沉淀。</p>
         </div>
         <span class="arrow" aria-hidden="true">→</span>
@@ -68,11 +68,11 @@ const previewLabs = labs.slice(0, 5);
     <!-- ============ Selected Works：一墙一件 ============ -->
     <section class="section" aria-labelledby="works-h">
       <div class="sec-head">
-        <h3 id="works-h" class="mono-label">Selected Works</h3>
-        <a class="mono-label" href={href("/design/")}>All works →</a>
+        <h3 id="works-h" class="mono-label">精选作品</h3>
+        <a class="mono-label" href={href("/design/")}>全部作品 →</a>
       </div>
       {featuredWorks.length === 0 && (
-        <p class="empty">案例正在撰写中。<a href={href("/design/")}>查看 Design →</a></p>
+        <p class="empty">案例正在撰写中。<a href={href("/design/")}>查看设计 →</a></p>
       )}
       {featuredWorks.map((work) => (
         <a class="work" href={href(`/design/work/${work.id}/`)}>
@@ -97,8 +97,8 @@ const previewLabs = labs.slice(0, 5);
     <!-- ============ Craft Lab：接触印样 ============ -->
     <section class="section" aria-labelledby="lab-h">
       <div class="sec-head">
-        <h3 id="lab-h" class="mono-label">Craft Lab</h3>
-        <a class="mono-label" href={href("/design/lab/")}>Enter the lab →</a>
+        <h3 id="lab-h" class="mono-label">设计实验室</h3>
+        <a class="mono-label" href={href("/design/lab/")}>进入实验室 →</a>
       </div>
       <div class="strip">
         {previewLabs.map((item, i) => (
@@ -119,15 +119,15 @@ const previewLabs = labs.slice(0, 5);
     <!-- ============ Notes：三栏展览清单 ============ -->
     <section class="section last" aria-labelledby="notes-h">
       <div class="sec-head">
-        <h3 id="notes-h" class="mono-label">Notes</h3>
-        <a class="mono-label" href={href("/notes/")}>All notes →</a>
+        <h3 id="notes-h" class="mono-label">笔记</h3>
+        <a class="mono-label" href={href("/notes/")}>全部笔记 →</a>
       </div>
       <ol class="check">
         {noteItems.map((n, i) => (
           <li>
             <span class="i">{String(i + 1).padStart(2, "0")}</span>
             <a href={href(`/notes/${n.slug}/`)}>{n.title}</a>
-            <span class="c">{n.category}</span>
+            <span class="c">{NOTE_CATEGORY_LABEL[n.category] ?? n.category}</span>
           </li>
         ))}
       </ol>

@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Prose from "../../../components/Prose.astro";
 import { href } from "../../../lib/href";
+import { labKindLabel } from "../../../lib/notes";
 
 export async function getStaticPaths() {
   const labs = (await getCollection("lab")).filter((l) => !l.data.draft);
@@ -18,11 +19,11 @@ const fmt = (x: Date) => x.toISOString().slice(0, 10);
 <BaseLayout title={d.title} description={d.summary} active="design">
   <div class="wrap article">
     <nav class="crumbs" aria-label="面包屑">
-      <a href={href("/design/lab/")}>← Craft Lab</a>
-      <span class="mono-label">W{String(d.week).padStart(2, "0")} · {d.kind} · {fmt(d.date)}</span>
+      <a href={href("/design/lab/")}>← 设计实验室</a>
+      <span class="mono-label">第 {d.week} 周 · {labKindLabel(d.kind)} · {fmt(d.date)}</span>
     </nav>
     <header class="ah">
-      <p class="mono-label kicker">Experiment</p>
+      <p class="mono-label kicker">实验</p>
       <h1 class="display">{d.title}</h1>
       <p class="lede">{d.summary}</p>
     </header>
@@ -30,7 +31,7 @@ const fmt = (x: Date) => x.toISOString().slice(0, 10);
       <Content />
     </Prose>
     <footer class="af">
-      <a class="back" href={href("/design/lab/")}>← 返回 Craft Lab</a>
+      <a class="back" href={href("/design/lab/")}>← 返回设计实验室</a>
     </footer>
   </div>
 </BaseLayout>

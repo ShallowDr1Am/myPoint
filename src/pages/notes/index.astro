@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { noteIdToSlug, noteTitle, categoryOf } from "../../lib/notes";
+import { noteIdToSlug, noteTitle, categoryOf, NOTE_CATEGORY_LABEL, NOTE_CATEGORY_ORDER } from "../../lib/notes";
 import { href } from "../../lib/href";
 
 const notes = await getCollection("notes");
@@ -24,24 +24,15 @@ for (const it of items) {
   list.push(it);
   groups.set(it.category, list);
 }
-const order = ["css", "javascript", "browser", "go", "engineering", "note"];
 const orderedGroups = [...groups.entries()].sort(
-  (a, b) => order.indexOf(a[0]) - order.indexOf(b[0]),
+  (a, b) => NOTE_CATEGORY_ORDER.indexOf(a[0]) - NOTE_CATEGORY_ORDER.indexOf(b[0]),
 );
-const labelOf: Record<string, string> = {
-  css: "CSS",
-  javascript: "JavaScript",
-  browser: "Browser",
-  go: "Go",
-  engineering: "Engineering",
-  note: "Other",
-};
----
+const labelOf = NOTE_CATEGORY_LABEL;---
 
-<BaseLayout title="Notes" description="CSS、浏览器、工程化——从 Obsidian 同步而来的前端知识库。" active="notes">
+<BaseLayout title="笔记与文档" description="CSS、浏览器、工程化——从 Obsidian 同步而来的前端知识库。" active="notes">
   <div class="wrap">
     <section class="head">
-      <p class="mono-label rise">Notes · {items.length} entries</p>
+      <p class="mono-label rise">笔记 · {items.length} 篇</p>
       <h1 class="display rise">笔记与文档</h1>
       <p class="lede rise">
         从 <a href="https://github.com/ShallowDr1Am/myObsidian" target="_blank" rel="noopener">Obsidian 知识库</a>自动同步而来，

@@ -4,26 +4,27 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import WorkCover from "../../components/WorkCover.astro";
 import LabGlyph from "../../components/LabGlyph.astro";
 import { href } from "../../lib/href";
+import { labKindLabel } from "../../lib/notes";
 
 const works = (await getCollection("works")).filter((w) => !w.data.draft).sort((a, b) => a.data.order - b.data.order);
 const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
-<BaseLayout title="Design" description="精选案例、设计系统实践，以及每周更新的 Craft Lab 小实验。" active="design">
+<BaseLayout title="设计与作品" description="精选案例、设计系统实践，以及每周更新的设计小实验。" active="design">
   <div class="wrap">
     <section class="head">
-      <p class="mono-label rise">Design · {works.length} works · {labs.length} experiments</p>
+      <p class="mono-label rise">设计 · {works.length} 件作品 · {labs.length} 个实验</p>
       <h1 class="display rise">设计与作品</h1>
       <p class="lede rise">
-        作品分两层：<b>Selected Works</b> 是有约束、有取舍、有前后对比的深度案例；
-        <b>Craft Lab</b> 是每周用碎片时间做的小实验——排版、色彩、动效、组件，累积成手感。
+        作品分两层：<b>精选作品</b> 是有约束、有取舍、有前后对比的深度案例；
+        <b>设计实验室</b> 是每周用碎片时间做的小实验——排版、色彩、动效、组件，累积成手感。
       </p>
     </section>
 
     <!-- Selected Works -->
     <section class="section" aria-labelledby="works-h">
       <div class="sec-head">
-        <h2 id="works-h" class="mono-label">Selected Works</h2>
+        <h2 id="works-h" class="mono-label">精选作品</h2>
         <span class="mono-label">{String(works.length).padStart(2, "0")}</span>
       </div>
       {works.length === 0 && <p class="empty">第一个案例正在撰写中。</p>}
@@ -46,7 +47,7 @@ const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, 
     <!-- Craft Lab -->
     <section class="section last" aria-labelledby="lab-h">
       <div class="sec-head">
-        <h2 id="lab-h" class="mono-label">Craft Lab</h2>
+        <h2 id="lab-h" class="mono-label">设计实验室</h2>
         <a class="mono-label" href={href("/design/lab/")}>进入实验室 →</a>
       </div>
       <div class="strip">
@@ -54,7 +55,7 @@ const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, 
           <a class="cell" href={href(`/design/lab/${item.id}/`)}>
             <span class="vis"><LabGlyph kind={item.data.kind} index={i} /></span>
             <span class="cap">
-              <span class="mono-label">W{String(item.data.week).padStart(2, "0")} · {item.data.kind}</span>
+              <span class="mono-label">第 {item.data.week} 周 · {labKindLabel(item.data.kind)}</span>
               <span class="t">{item.data.title}</span>
             </span>
           </a>

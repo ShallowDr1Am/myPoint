@@ -14,10 +14,10 @@ interface Props {
 }
 
 const SITE_NAME = "Zhou Yongqiang";
-const SITE_TAGLINE = "Design Engineer · 用工程的精度，做有温度的界面";
+const SITE_TAGLINE = "设计工程师 · 用工程的精度，做有温度的界面";
 
 const { title, description = SITE_TAGLINE, active, head } = Astro.props;
-const pageTitle = title === SITE_NAME ? `${SITE_NAME} — Design Engineer` : `${title} · ${SITE_NAME}`;
+const pageTitle = title === SITE_NAME ? `${SITE_NAME} — 设计工程师` : `${title} · ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 
 interface NavItem {
@@ -26,10 +26,10 @@ interface NavItem {
   key: Props["active"];
 }
 const nav: NavItem[] = [
-  { href: href("/"), label: "Index", key: "index" },
-  { href: href("/design/"), label: "Design", key: "design" },
-  { href: href("/notes/"), label: "Notes", key: "notes" },
-  { href: href("/about/"), label: "About", key: "about" },
+  { href: href("/"), label: "首页", key: "index" },
+  { href: href("/design/"), label: "设计", key: "design" },
+  { href: href("/notes/"), label: "笔记", key: "notes" },
+  { href: href("/about/"), label: "关于", key: "about" },
 ];
 ---
 

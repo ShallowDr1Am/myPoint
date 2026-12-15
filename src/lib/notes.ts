@@ -79,3 +79,26 @@ export function categoryOf(id: string, title: string): string {
   if (/\bgo\b/.test(t)) return "go";
   return "note";
 }
+
+/** Craft Lab 实验类型的中文标签（frontmatter 里保留英文枚举值） */
+export const LAB_KIND_LABEL: Record<string, string> = {
+  typography: "排版",
+  color: "色彩",
+  motion: "动效",
+  layout: "布局",
+  component: "组件",
+};
+export function labKindLabel(kind: string): string {
+  return LAB_KIND_LABEL[kind] ?? kind;
+}
+
+/** 笔记分类的中文标签（按 Obsidian 目录推断） */
+export const NOTE_CATEGORY_LABEL: Record<string, string> = {
+  css: "CSS",
+  javascript: "JavaScript",
+  browser: "浏览器",
+  go: "Go",
+  engineering: "工程化",
+  note: "其他",
+};
+export const NOTE_CATEGORY_ORDER = ["css", "javascript", "browser", "go", "engineering", "note"];

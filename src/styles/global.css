@@ -70,8 +70,7 @@
   .mono-label {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
+    letter-spacing: 0.08em; /* 中文标签用 0.08em；英文大写才需要 0.14em */
     color: var(--ink-3);
   }
 

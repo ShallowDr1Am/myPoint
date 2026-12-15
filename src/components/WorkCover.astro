@@ -20,7 +20,7 @@ const tokens = kind === "dark" ? darkTokens : lightTokens;
   ) : (
     <span class="panel">
       <span class="row">
-        <span class="k">seed</span>
+        <span class="k">种子</span>
         <span class="chips">{(tags.length ? tags : ["Brand A", "Brand B", "Brand C"]).slice(0, 3).map((t) => <span class="chip on">{t}</span>)}</span>
       </span>
       <span class="ramp">{tokens.map((c) => <i style={`background:${c}`} />)}</span>

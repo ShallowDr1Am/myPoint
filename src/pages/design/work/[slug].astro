@@ -17,7 +17,7 @@ const d = work.data;
 <BaseLayout title={d.title} description={d.summary} active="design">
   <div class="wrap article">
     <nav class="crumbs" aria-label="面包屑">
-      <a href={href("/design/")}>← Design</a>
+      <a href={href("/design/")}>← 设计与作品</a>
       <span class="mono-label">{d.tags.join(" · ")} · {d.year}</span>
     </nav>
     <header class="ah">
@@ -28,7 +28,7 @@ const d = work.data;
       <Content />
     </Prose>
     <footer class="af">
-      <a class="back" href={href("/design/")}>← 返回 Design</a>
+      <a class="back" href={href("/design/")}>← 返回设计与作品</a>
     </footer>
   </div>
 </BaseLayout>
