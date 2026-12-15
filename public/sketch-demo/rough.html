@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>rough.js 手绘层 · 适配银灰空间</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+<script src="./rough.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html { background: #1a1a1c; color: #ccc; font-family: Inter, "PingFang SC", sans-serif; }
+  body { margin: 0; padding: 32px; }
+  h2 { font: 500 13px Menlo, monospace; color: #999; margin: 0 0 6px; letter-spacing: .04em; }
+  p.note { font-size: 12px; color: #777; margin: 0 0 12px; }
+  .stage {
+    position: relative; overflow: hidden; border-radius: 20px; margin-bottom: 40px; min-height: 260px;
+    background: linear-gradient(180deg, #f0f2f4, #e6e8eb 55%, #d9dce0); color: #141720; isolation: isolate; padding: 40px 72px;
+    --ink: #141720; --ink-2: #4b5260; --ink-3: #868d9a; --accent: #3b82f6;
+  }
+  .stage::before { content: ""; position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(50vw 30vw at 8% -10%, #fff, transparent 60%), radial-gradient(40vw 30vw at 90% 110%, #c9d3e0, transparent 60%); }
+  .mono { font: 500 11px Menlo, monospace; letter-spacing: .1em; color: var(--accent); }
+  .annot { font-family: Caveat, cursive; font-size: 19px; color: var(--ink-2); transform: rotate(-2deg); display: inline-block; }
+
+  /* rough.js 生成的 svg 默认铺满容器；统一描边设置 */
+  .r svg { overflow: visible; }
+  .r svg path { stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ===== 1. 基础图形 ===== */
+  .shapes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; }
+  .shape { display: grid; gap: 10px; justify-items: center; font: 400 11px Menlo, monospace; color: var(--ink-3); }
+  .shape .r { width: 96px; height: 72px; display: grid; place-items: center; }
+
+  /* ===== 2. 两种手绘强度 ===== */
+  .rough-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .rcard { padding: 24px; min-height: 200px; position: relative; display: flex; flex-direction: column; gap: 10px; }
+  .rcard h4 { margin: 0; font-size: 17px; font-weight: 600; }
+  .rcard p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .rcard .box { position: absolute; inset: 0; pointer-events: none; }
+  .rcard .box svg { width: 100%; height: 100%; }
+  .rcard .glyph { width: 100%; height: 60px; margin: auto 0; }
+  .rcard .glyph svg { width: 100%; height: 100%; }
+
+  /* ===== 3. 玻璃卡 + 手绘框 叠加 ===== */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .glass-card { position: relative; padding: 40px 40px 32px; min-height: 220px; display: flex; flex-direction: column;
+    background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.75); border-radius: 22px;
+    box-shadow: 0 10px 40px -18px rgba(30,50,90,.2), 0 1px 0 rgba(255,255,255,.95) inset; }
+  .glass-card h3 { font-size: 26px; font-weight: 600; letter-spacing: -.025em; margin: 12px 0 6px; }
+  .glass-card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .glass-card .rough-over { position: absolute; inset: -6px; pointer-events: none; opacity: .85; }
+  .glass-card .rough-over svg { width: 100%; height: 100%; }
+  .glass-card .go { margin-top: auto; align-self: flex-end; width: 64px; height: 44px; }
+  .glass-card .go svg { width: 100%; height: 100%; }
+
+  /* ===== 4. rough 图标 + 实验卡 ===== */
+  .lab { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .cell { padding: 24px; min-height: 190px; display: flex; flex-direction: column; gap: 12px;
+    background: rgba(255,255,255,.42); border: 1px solid rgba(255,255,255,.6); border-radius: 14px;
+    box-shadow: 0 6px 24px -14px rgba(30,50,90,.18), 0 1px 0 rgba(255,255,255,.9) inset; }
+  .cell .g { margin: auto 0; height: 76px; }
+  .cell .g svg { width: 100%; height: 100%; }
+  .cell h5 { margin: 0; font-size: 15px; font-weight: 600; }
+  .cell small { font: 400 11px Menlo, monospace; color: var(--ink-3); }
+
+  /* ===== 5. 色板：rough 填充的 hachure ===== */
+  .hatch-row { display: flex; gap: 16px; align-items: flex-end; }
+  .hatch { width: 72px; height: 72px; position: relative; }
+  .hatch svg { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+
+<h2>1 · rough.js 基础图形（算法生成抖动，不是手写路径）</h2>
+<p class="note">rectangle / circle / ellipse / line / polygon / path——每个的抖动都是随机的，两次渲染不一样</p>
+<div class="stage" style="min-height:220px;">
+  <div class="shapes">
+    <div class="shape"><div class="r" id="s1"></div>rectangle</div>
+    <div class="shape"><div class="r" id="s2"></div>circle</div>
+    <div class="shape"><div class="r" id="s3"></div>ellipse</div>
+    <div class="shape"><div class="r" id="s4"></div>line + 弧</div>
+    <div class="shape"><div class="r" id="s5"></div>polygon</div>
+    <div class="shape"><div class="r" id="s6"></div>path</div>
+  </div>
+</div>
+
+<h2>2 · 三档手绘强度：roughness / bowing / 随机种子</h2>
+<p class="note">左：轻（roughness .8）· 中：中（1.5）· 右：重（2.5 + 偏移）。银灰系统里建议用左</p>
+<div class="stage">
+  <div class="rough-row">
+    <div class="rcard"><div class="box" id="b1"></div><span class="mono">轻 · roughness 0.8</span><h4>和玻璃卡几乎不打架</h4><p>抖动只在边角，远看像普通圆角矩形，近看有笔触。</p></div>
+    <div class="rcard"><div class="box" id="b2"></div><span class="mono">中 · roughness 1.5</span><h4>一眼能看出是手画的</h4><p>边线有明显起伏，适合“草图 / 草稿”语义的区域。</p></div>
+    <div class="rcard"><div class="box" id="b3"></div><span class="mono">重 · roughness 2.5</span><h4>完全手绘，但开始显乱</h4><p>配合 hachure 填充更像 Sketch Hand-Drawn 整体风格。</p></div>
+  </div>
+</div>
+
+<h2>3 · 玻璃卡 + 手绘框叠加（两种叠加位置）</h2>
+<p class="note">左：手绘框在玻璃卡外圈（像用笔圈出来的便签）· 右：只在卡角画一道弧 + 手绘箭头（上一版的克制做法）</p>
+<div class="stage">
+  <div class="duo">
+    <a class="glass-card">
+      <div class="rough-over" id="g1"></div>
+      <span class="mono">01 · 设计</span><h3>设计与作品</h3><p>精选案例、设计系统实践，以及每周更新的设计小实验。</p>
+      <div class="go" id="g1go"></div>
+    </a>
+    <a class="glass-card">
+      <svg class="rough-over" viewBox="0 0 100 100" preserveAspectRatio="none" style="opacity:.5" id="g2corner"></svg>
+      <span class="mono">02 · 笔记</span><h3>笔记与文档</h3><p>CSS、浏览器、基础设施、Agent——从 Obsidian 同步而来。</p>
+      <div class="go" id="g2go"></div>
+      <span class="annot" style="position:absolute; right:28px; top:18px;">hover 看箭头</span>
+    </a>
+  </div>
+</div>
+
+<h2>4 · 实验卡图标用 rough.js 重画</h2>
+<p class="note">色块 / 曲线 / 网格都用 rough 的 polygon / curve / line——和上一版手写路径比，线条更"自然抖"</p>
+<div class="stage">
+  <div class="lab">
+    <div class="cell"><span class="mono">排版 · 01</span><div class="g" id="l1"></div><h5>字号比例尺</h5><small>1.25 模数 · 8 档</small></div>
+    <div class="cell"><span class="mono">色彩 · 02</span><div class="g" id="l2"></div><h5>中性灰阶</h5><small>OKLCH · 9 阶</small></div>
+    <div class="cell"><span class="mono">动效 · 03</span><div class="g" id="l3"></div><h5>缓动曲线</h5><small>150–300ms</small></div>
+    <div class="cell"><span class="mono">布局 · 04</span><div class="g" id="l4"></div><h5>7:5 网格</h5><small>不对称构图</small></div>
+  </div>
+</div>
+
+<h2>5 · hachure 填充（rough 的签名效果）</h2>
+<p class="note">斜线填充是 rough.js 最有辨识度的特征；在银灰上用低透明度蓝/墨，当"未完成 / 草稿"的视觉语义</p>
+<div class="stage" style="min-height:180px;">
+  <div class="hatch-row">
+    <div class="hatch" id="h1"></div><div class="hatch" id="h2"></div><div class="hatch" id="h3"></div>
+    <div class="hatch" id="h4"></div><div class="hatch" id="h5"></div>
+    <span class="annot" style="margin-left:24px;">← hachureGap 4 / 6 / 8，hachureAngle -41 / 0 / 45</span>
+  </div>
+</div>
+
+<script>
+  // rough.svg(container) 返回的生成器会把节点直接 append 到 container 里
+  const INK = '#141720', INK3 = '#868d9a', BLUE = '#3b82f6';
+  const base = { stroke: INK, strokeWidth: 1.6, roughness: 0.9, bowing: 1.2, seed: 7 };
+  const mount = (id, w, h) => {
+    const el = document.getElementById(id);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
+    svg.style.overflow = 'visible'; svg.style.display = 'block';
+    el.appendChild(svg);
+    // rough.svg() 的各方法返回 <g> 节点但不自动挂载，这里包一层：调用即挂载
+    const g = rough.svg(svg);
+    const wrap = {};
+    for (const m of ['rectangle','circle','ellipse','line','linearPath','polygon','path','arc','curve']) {
+      wrap[m] = (...args) => { const node = g[m](...args); svg.appendChild(node); return node; };
+    }
+    return wrap;
+  };
+
+  // 1 基础图形
+  { const r = mount('s1', 96, 72); r.rectangle(8, 10, 80, 52, base); }
+  { const r = mount('s2', 96, 72); r.circle(48, 36, 56, base); }
+  { const r = mount('s3', 96, 72); r.ellipse(48, 36, 80, 48, base); }
+  { const r = mount('s4', 96, 72); r.line(10, 60, 86, 20, { ...base, stroke: INK3 }); r.arc(48, 36, 60, 60, 0.2, 2.6, false, { ...base, stroke: BLUE }); }
+  { const r = mount('s5', 96, 72); r.polygon([[48,8],[88,62],[8,62]], base); }
+  { const r = mount('s6', 96, 72); r.path('M8 56 C 20 10, 50 10, 60 36 C 70 60, 86 20, 90 14', { ...base, stroke: BLUE, strokeWidth: 1.8 }); }
+
+  // 2 三档强度
+  const box = (id, o) => { const r = mount(id, 400, 200); r.rectangle(3, 3, 394, 194, { ...base, ...o }); };
+  box('b1', { roughness: 0.8, bowing: 0.8 });
+  box('b2', { roughness: 1.5, bowing: 1.4 });
+  box('b3', { roughness: 2.5, bowing: 2, fill: 'rgba(59,130,246,.06)', fillStyle: 'hachure', hachureGap: 7, fillWeight: 0.8 });
+
+  // 3 玻璃卡叠加
+  { const r = mount('g1', 600, 260); r.rectangle(3, 3, 594, 254, { ...base, roughness: 1.1, stroke: INK3, strokeWidth: 1.4 }); }
+  { const r = mount('g2corner', 100, 100); r.arc(80, 8, 44, 44, 1.6, 3.4, false, { ...base, stroke: INK3, strokeWidth: 1.3 }); }
+  const arrow = (id, color) => { const r = mount(id, 64, 44); r.curve([[4,22],[32,18],[54,22]], { ...base, stroke: color, strokeWidth: 1.8 }); r.line(42, 10, 56, 22, { ...base, stroke: color, strokeWidth: 1.8 }); r.line(42, 34, 56, 22, { ...base, stroke: color, strokeWidth: 1.8 }); };
+  arrow('g1go', INK); arrow('g2go', INK);
+
+  // 4 实验图标
+  { const r = mount('l1', 120, 72); r.curve([[40,52],[70,50],[110,49]], { ...base, stroke: INK }); r.curve([[40,58],[62,57.5],[86,57]], { ...base, stroke: INK3, strokeWidth: 1.2 }); r.curve([[40,63],[56,62.6],[72,62]], { ...base, stroke: INK3, strokeWidth: 1.2 }); }
+  { const r = mount('l2', 120, 72); r.rectangle(24, 10, 30, 24, { ...base, stroke: BLUE, fill: 'rgba(59,130,246,.12)', fillStyle: 'solid' }); r.rectangle(60, 10, 30, 24, { ...base, stroke: INK, fill: 'rgba(20,23,32,.06)', fillStyle: 'solid' }); r.rectangle(24, 40, 30, 24, { ...base, stroke: INK3, fill: 'rgba(255,255,255,.6)', fillStyle: 'solid' }); r.rectangle(60, 40, 30, 24, { ...base, stroke: BLUE, fill: 'rgba(59,130,246,.2)', fillStyle: 'solid' }); }
+  { const r = mount('l3', 120, 72); r.line(14, 14, 14, 66, { ...base, stroke: INK3, strokeWidth: 1.1 }); r.line(14, 66, 110, 66, { ...base, stroke: INK3, strokeWidth: 1.1 }); r.curve([[16,64],[40,60],[64,40],[106,16]], { ...base, stroke: BLUE, strokeWidth: 1.9 }); r.circle(16, 64, 5, { ...base, stroke: INK, fill: INK, fillStyle: 'solid' }); r.circle(106, 16, 5, { ...base, stroke: BLUE, fill: BLUE, fillStyle: 'solid' }); }
+  { const r = mount('l4', 120, 72); r.rectangle(16, 8, 48, 60, { ...base, stroke: INK, fill: 'rgba(20,23,32,.06)', fillStyle: 'solid' }); r.rectangle(70, 8, 36, 26, { ...base, stroke: INK3, fill: 'rgba(255,255,255,.6)', fillStyle: 'solid' }); r.rectangle(70, 40, 36, 28, { ...base, stroke: BLUE, fill: 'rgba(59,130,246,.1)', fillStyle: 'solid' }); }
+
+  // 5 hachure
+  const h = (id, gap, angle, color) => { const r = mount(id, 72, 72); r.circle(36, 36, 60, { ...base, stroke: color, fill: color, fillStyle: 'hachure', hachureGap: gap, hachureAngle: angle, fillWeight: 0.9, roughness: 1.2 }); };
+  h('h1', 4, -41, BLUE); h('h2', 6, 0, INK); h('h3', 8, 45, BLUE); h('h4', 6, -41, INK3); h('h5', 10, 30, BLUE);
+</script>
+</body>
+</html>
