@@ -5,12 +5,15 @@ import sitemap from "@astrojs/sitemap";
 import remarkWikilinks from "./src/lib/remark-wikilinks.mjs";
 import remarkObsidianAssets from "./src/lib/remark-obsidian-assets.mjs";
 
-const BASE = "/myPoint";
+// 部署前缀：GitHub Pages 项目站点传 /myPoint；Netlify（自定义根域名）留空。
+// 统一用环境变量 SITE_BASE 控制，两个平台共用一套代码。
+const BASE = (process.env.SITE_BASE ?? "/myPoint").replace(/\/$/, "");
 
 // https://astro.build/config
 export default defineConfig({
   // 部署在 GitHub Pages 的项目站点：https://shallowdr1am.github.io/myPoint/
-  site: "https://shallowdr1am.github.io",
+  // sitemap / canonical 用；Netlify 上传 SITE_URL 覆盖
+  site: process.env.SITE_URL ?? "https://shallowdr1am.github.io",
   base: BASE,
   trailingSlash: "always",
   vite: {

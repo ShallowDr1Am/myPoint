@@ -1,0 +1,32 @@
+# Netlify 部署配置（根路径）。GitHub Pages 走 .github/workflows/deploy.yml，互不影响。
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # 根路径部署：不设 SITE_BASE（默认 /myPoint 是给 GitHub Pages 的）
+  SITE_BASE = ""
+  SITE_URL = "https://mypoint.netlify.app"
+
+# 旧笔记 URL → 新路径（和 GitHub Pages 的 _redirects 页等价，Netlify 原生支持）
+[[redirects]]
+  from = "/bfc-块格式化上下文/"
+  to = "/notes/bfc-块格式化上下文/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/css-盒模型/"
+  to = "/notes/css-盒模型/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/文档流/"
+  to = "/notes/文档流/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/跨域/"
+  to = "/notes/跨域/"
+  status = 301
+  force = true

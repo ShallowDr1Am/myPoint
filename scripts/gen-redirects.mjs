@@ -13,7 +13,7 @@
 import { readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const BASE = "/myPoint";
+const BASE = (process.env.SITE_BASE ?? "/myPoint").replace(/\/$/, "");
 const NOTES_DIR = "src/content/notes";
 const OUT_DIR = "public/_redirects";
 
@@ -48,7 +48,7 @@ for (const { from, to } of entries) {
 <meta charset="utf-8" />
 <title>已迁移 → ${target}</title>
 <meta http-equiv="refresh" content="0;url=${target}" />
-<link rel="canonical" href="https://shallowdr1am.github.io${target}" />
+<link rel="canonical" href="${process.env.SITE_URL ?? "https://shallowdr1am.github.io"}${target}" />
 <meta name="robots" content="noindex" />
 <style>body{font:15px/1.6 -apple-system,"PingFang SC",sans-serif;color:#1c1a17;background:#f7f4ee;margin:0;padding:48px}a{color:#c8452c}</style>
 </head>
