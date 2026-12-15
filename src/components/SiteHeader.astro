@@ -39,7 +39,16 @@ const { active, nav } = Astro.props;
     top: 0;
     z-index: 50;
     padding-block: 18px;
-    /* 不加背景。滚动态靠文字本身区分，不靠一层灰条 */
+    /* 顶部（未滚动）：完全透明，和页面融为一体 */
+    transition: background var(--dur), box-shadow var(--dur), -webkit-backdrop-filter var(--dur), backdrop-filter var(--dur);
+  }
+  /* 滚动后：一层玻璃模糊把内容和导航隔开。注意不是白色叠加——
+     用 blur + saturate 让内容"透过去但看不清"，而不是糊成一条灰带 */
+  .site-header.is-scrolled {
+    background: rgba(230, 232, 235, 0.55);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 12px 30px -24px rgba(20, 23, 32, 0.35);
   }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: nowrap; }
   .brand { display: inline-flex; align-items: baseline; gap: 10px; }
@@ -79,3 +88,13 @@ const { active, nav } = Astro.props;
     .brand { display: none; }
   }
 </style>
+
+<script>
+  // 滚过 24px 后加玻璃层；回到顶部移除。passive 避免阻塞滚动。
+  const header = document.querySelector(".site-header");
+  if (header) {
+    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+</script>
