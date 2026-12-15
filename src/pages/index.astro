@@ -1,61 +1,315 @@
 ---
-import { getCollection } from 'astro:content';
-import '../styles/global.css';
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import WorkCover from "../components/WorkCover.astro";
+import LabGlyph from "../components/LabGlyph.astro";
+import { noteIdToSlug, noteTitle, categoryOf } from "../lib/notes";
+import { href } from "../lib/href";
 
-const notes = await getCollection('notes');
-notes.sort((a, b) => a.id.localeCompare(b.id));
+const notes = await getCollection("notes");
+const works = (await getCollection("works")).filter((w) => !w.data.draft).sort((a, b) => a.data.order - b.data.order);
+const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// 首页 Notes 清单：排除 readme（教程占位），按分类 + 标题排序
+const noteItems = notes
+  .filter((n) => !/^readme$/i.test(n.id))
+  .map((n) => {
+    const title = noteTitle(n.id, n.body);
+    return { slug: noteIdToSlug(n.id), title, category: categoryOf(n.id, title) };
+  })
+  .sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title, "zh"));
+
+const featuredWorks = works.slice(0, 2);
+const previewLabs = labs.slice(0, 5);
 ---
-<!DOCTYPE html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>我的笔记</title>
-  </head>
-  <body class="bg-slate-50 text-slate-900">
-    <main class="mx-auto min-h-screen w-full max-w-6xl px-6 py-10 sm:px-8 lg:px-10">
-      <section class="mb-10 rounded-[2rem] border border-slate-200 bg-linear-to-br from-white via-sky-50 to-cyan-100 p-8 shadow-[0_24px_80px_-48px_rgba(14,116,144,0.45)] sm:p-10">
-        <p class="mb-3 text-sm font-semibold uppercase tracking-[0.35em] text-cyan-700">Dimensional Disk</p>
-        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div class="max-w-3xl">
-            <h1 class="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">我的前端笔记库</h1>
-            <p class="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
-              把零散的知识点整理成可浏览、可回看的卡片，方便持续沉淀 CSS、浏览器和工程化相关内容。
-            </p>
-          </div>
-          <div class="grid grid-cols-2 gap-3 text-sm text-slate-600">
-            <div class="rounded-2xl border border-white/70 bg-white/80 px-4 py-3 backdrop-blur">
-              <div class="text-2xl font-bold text-slate-900">{notes.length}</div>
-              <div>篇笔记</div>
-            </div>
-            <div class="rounded-2xl border border-white/70 bg-white/80 px-4 py-3 backdrop-blur">
-              <div class="text-2xl font-bold text-slate-900">Astro</div>
-              <div>静态站点</div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {notes.map((note) => (
-          <a
-            href={`/${note.id}/`}
-            class="group rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-[0_18px_50px_-35px_rgba(15,23,42,0.45)] transition duration-200 hover:-translate-y-1 hover:border-cyan-300 hover:shadow-[0_28px_70px_-35px_rgba(8,145,178,0.4)]"
-          >
-            <div class="mb-6 inline-flex rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-cyan-700">
-              Note
+<BaseLayout title="Zhou Yongqiang" active="index">
+  <div class="wrap">
+    <!-- ============ Hero：巨型衬线 + 缩进错位 ============ -->
+    <section class="hero">
+      <p class="mono-label eyebrow rise">Portfolio · Shanghai · 2026</p>
+      <h1 class="display rise">
+        <span>用工程的精度，</span>
+        <span class="indent">做<em>有温度</em>的界面。</span>
+      </h1>
+      <div class="intro rise">
+        <p class="lead">
+          我是 Zhou Yongqiang，高级前端。在 React 与 Monorepo 之间搭系统，在 Ant Design 的 token 里找秩序；
+          现在正把业余时间投入到设计——这个站是我的作品、实验与笔记。
+        </p>
+        <p class="mono-meta">
+          <b>Focus</b> — Design Systems / Frontend Architecture / Visual Craft<br />
+          <b>Now</b> — 6 周设计学习计划 · Week 1 / 6<br />
+          <b>Stack</b> — React · Monorepo · Ant Design · Astro
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ 两间展厅：01 Design / 02 Notes ============ -->
+    <section class="rooms rise" aria-label="站点入口">
+      <a class="room" href={href("/design/")}>
+        <span class="n">01</span>
+        <div class="body">
+          <h2>Design<small>设计与作品</small></h2>
+          <p>精选案例、设计系统实践，以及每周更新的 Craft Lab 小实验。</p>
+        </div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="room" href={href("/notes/")}>
+        <span class="n">02</span>
+        <div class="body">
+          <h2>Notes<small>笔记与文档</small></h2>
+          <p>CSS、浏览器、工程化——从 Obsidian 同步而来的前端知识库，持续沉淀。</p>
+        </div>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+
+    <!-- ============ Selected Works：一墙一件 ============ -->
+    <section class="section" aria-labelledby="works-h">
+      <div class="sec-head">
+        <h3 id="works-h" class="mono-label">Selected Works</h3>
+        <a class="mono-label" href={href("/design/")}>All works →</a>
+      </div>
+      {featuredWorks.length === 0 && (
+        <p class="empty">案例正在撰写中。<a href={href("/design/")}>查看 Design →</a></p>
+      )}
+      {featuredWorks.map((work) => (
+        <a class="work" href={href(`/design/work/${work.id}/`)}>
+          <div class:list={["cover", work.data.coverStyle === "dark" && "dark"]}>
+            {work.data.cover ? (
+              <img class="fill" src={work.data.cover} alt="" loading="lazy" />
+            ) : (
+              <WorkCover kind={work.data.coverStyle} tags={work.data.tags} />
+            )}
+          </div>
+          <div class="label">
+            <h4>{work.data.title}</h4>
+            <div class="mono">
+              <p>{work.data.tags.join(" · ")} · {work.data.year}</p>
+              <p>{work.data.summary}</p>
             </div>
-            <h2 class="text-xl font-bold tracking-tight text-slate-900 transition group-hover:text-cyan-700">
-              {note.data.title || note.id}
-            </h2>
-            <p class="mt-3 break-all font-mono text-sm text-slate-500">{note.id}.md</p>
-            <div class="mt-8 flex items-center justify-between text-sm font-medium text-slate-500">
-              <span>查看详情</span>
-              <span class="text-cyan-700 transition group-hover:translate-x-1">→</span>
-            </div>
+          </div>
+        </a>
+      ))}
+    </section>
+
+    <!-- ============ Craft Lab：接触印样 ============ -->
+    <section class="section" aria-labelledby="lab-h">
+      <div class="sec-head">
+        <h3 id="lab-h" class="mono-label">Craft Lab</h3>
+        <a class="mono-label" href={href("/design/lab/")}>Enter the lab →</a>
+      </div>
+      <div class="strip">
+        {previewLabs.map((item, i) => (
+          <a class="cell" href={href(`/design/lab/${item.id}/`)}>
+            <span class="vis"><LabGlyph kind={item.data.kind} index={i} /></span>
+            <span class="mono-label cap">{String(i + 1).padStart(2, "0")} — {item.data.title}</span>
           </a>
         ))}
-      </section>
-    </main>
-  </body>
-</html>
+        {Array.from({ length: Math.min(2, Math.max(0, 5 - previewLabs.length)) }).map(() => (
+          <span class="cell is-empty">
+            <span class="vis"><span class="plus">+</span></span>
+            <span class="mono-label cap">下周新增</span>
+          </span>
+        ))}
+      </div>
+    </section>
+
+    <!-- ============ Notes：三栏展览清单 ============ -->
+    <section class="section last" aria-labelledby="notes-h">
+      <div class="sec-head">
+        <h3 id="notes-h" class="mono-label">Notes</h3>
+        <a class="mono-label" href={href("/notes/")}>All notes →</a>
+      </div>
+      <ol class="check">
+        {noteItems.map((n, i) => (
+          <li>
+            <span class="i">{String(i + 1).padStart(2, "0")}</span>
+            <a href={href(`/notes/${n.slug}/`)}>{n.title}</a>
+            <span class="c">{n.category}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero { padding-block: 140px 120px; }
+  .eyebrow { display: flex; align-items: center; gap: var(--s-4); margin: 0 0 44px; }
+  .eyebrow::before { content: ""; width: 40px; height: 1px; background: var(--ink); }
+  .display { font-size: clamp(52px, 8.4vw, 124px); }
+  .display span { display: block; }
+  .display .indent { margin-left: 0.9em; }
+  .display em { font-style: italic; font-weight: 500; color: var(--accent); }
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-7);
+    margin-top: 104px;
+    align-items: start;
+  }
+  .lead { margin: 0; font-size: var(--text-md); line-height: 1.7; max-width: var(--measure); }
+  .mono-meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 2.1;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+  }
+  .mono-meta b { color: var(--ink); font-weight: 500; }
+
+  /* ---------- 两间展厅 ---------- */
+  .rooms { border-top: 1px solid var(--hair-strong); }
+  .room {
+    display: grid;
+    grid-template-columns: 260px 1fr 60px;
+    gap: var(--s-7);
+    align-items: center;
+    padding-block: 100px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .room .n {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    font-size: 180px;
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    color: var(--ghost);
+    transition: color 0.4s var(--ease-out);
+  }
+  .room h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--text-2xl);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin: 0;
+    transition: color 0.3s var(--ease-out);
+  }
+  .room h2 small {
+    display: block;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: var(--text-base);
+    letter-spacing: 0.02em;
+    color: var(--ink-3);
+    margin-top: 18px;
+  }
+  .room p { margin: 28px 0 0; color: var(--ink-2); max-width: 52ch; }
+  .room .arrow {
+    justify-self: end;
+    font-family: var(--font-serif);
+    font-weight: 300;
+    font-size: 40px;
+    color: var(--ink-3);
+    transition: transform 0.3s var(--ease-out), color 0.3s var(--ease-out);
+  }
+  .room:hover .n { color: var(--accent); }
+  .room:hover h2 { color: var(--accent); }
+  .room:hover .arrow { transform: translateX(12px); color: var(--ink); }
+
+  /* ---------- 区块公共 ---------- */
+  .section { padding-block: 120px; border-bottom: 1px solid var(--hair); }
+  .section.last { border-bottom: 0; }
+  .sec-head { display: flex; justify-content: space-between; margin-bottom: 56px; }
+  .sec-head a { transition: color var(--dur) var(--ease-out); }
+  .sec-head a:hover { color: var(--accent); }
+  .empty { color: var(--ink-3); margin: 0; }
+  .empty a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+
+  /* ---------- 作品：一墙一件 ---------- */
+  .work { display: block; }
+  .work + .work { margin-top: 120px; }
+  .cover {
+    aspect-ratio: 21 / 9;
+    background: var(--wall);
+    overflow: hidden;
+    position: relative;
+  }
+  .cover.dark { background: var(--dark); }
+  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
+  .work:hover .cover img { transform: scale(1.02); }
+  .label {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-7);
+    margin-top: 28px;
+    align-items: start;
+  }
+  .label h4 { font-family: var(--font-serif); font-weight: 500; font-size: var(--text-lg); margin: 0; letter-spacing: -0.01em; }
+  .label .mono { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.9; letter-spacing: 0.04em; color: var(--ink-3); }
+  .label .mono p { margin: 0; }
+  .label .mono p + p { margin-top: 6px; color: var(--ink-2); font-family: var(--font-sans); font-size: var(--text-sm); letter-spacing: 0; max-width: 60ch; }
+
+  /* ---------- Lab 接触印样 ---------- */
+  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-4); }
+  .cell { display: flex; flex-direction: column; gap: 14px; }
+  .cell .vis {
+    aspect-ratio: 1;
+    border: 1px solid var(--hair);
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    transition: border-color 0.3s var(--ease-out);
+  }
+  .cell:hover .vis { border-color: var(--ink); }
+  .cell.is-empty .vis { border-style: dashed; }
+  .cell .cap { font-size: var(--text-2xs); letter-spacing: 0.06em; text-transform: none; }
+
+  /* ---------- Notes 展览清单 ---------- */
+  .check {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: var(--s-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+  .check li {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .check li a { transition: color var(--dur) var(--ease-out); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .check li:hover a { color: var(--accent); }
+  .check .i, .check .c { color: var(--ink-3); }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 960px) {
+    .hero { padding-block: 90px 80px; }
+    .intro, .label { grid-template-columns: 1fr; gap: var(--s-5); }
+    .intro { margin-top: var(--s-8); }
+    .room { grid-template-columns: 120px 1fr; gap: var(--s-5); padding-block: 72px; }
+    .room .n { font-size: 96px; }
+    .room .arrow { display: none; }
+    .strip { grid-template-columns: repeat(3, 1fr); }
+    .check { grid-template-columns: 1fr 1fr; }
+    .section { padding-block: 80px; }
+    .work + .work { margin-top: 80px; }
+  }
+  @media (max-width: 640px) {
+    .strip, .check { grid-template-columns: 1fr; }
+    .cover { aspect-ratio: 16 / 10; }
+    .hero { padding-block: 64px 56px; }
+    .display { font-size: clamp(40px, 11vw, 56px); }
+    .display .indent { margin-left: 0.4em; }
+    .eyebrow { margin-bottom: 28px; font-size: var(--text-2xs); letter-spacing: 0.1em; }
+    .room { grid-template-columns: 1fr; gap: var(--s-3); padding-block: 48px; }
+    .room .n { font-size: 72px; line-height: 1; }
+    .room h2 { font-size: 36px; }
+    .room p { margin-top: 16px; }
+    .work + .work { margin-top: 56px; }
+    .cell.is-empty .vis { aspect-ratio: auto; min-height: 0; padding: 10px; }
+    .cell.is-empty .vis .plus { font-size: 28px; }
+    .cell.is-empty { flex-direction: row; align-items: center; gap: 10px; }
+  }
+</style>

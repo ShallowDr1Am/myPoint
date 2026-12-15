@@ -1,0 +1,98 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { noteIdToSlug, noteTitle, categoryOf } from "../../lib/notes";
+import { href } from "../../lib/href";
+
+const notes = await getCollection("notes");
+
+interface Item { slug: string; title: string; category: string; }
+// readme.md 是 Obsidian 模板残留，不进清单（仍可通过 URL 访问）
+const HIDDEN = /^(readme|index)$/i;
+
+const items: Item[] = notes
+  .filter((n) => !HIDDEN.test(n.id))
+  .map((n) => {
+    const title = noteTitle(n.id, n.body);
+    return { slug: noteIdToSlug(n.id), title, category: categoryOf(n.id, title) };
+  })
+  .sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title, "zh"));
+
+const groups = new Map<string, Item[]>();
+for (const it of items) {
+  const list = groups.get(it.category) ?? [];
+  list.push(it);
+  groups.set(it.category, list);
+}
+const order = ["css", "javascript", "browser", "go", "engineering", "note"];
+const orderedGroups = [...groups.entries()].sort(
+  (a, b) => order.indexOf(a[0]) - order.indexOf(b[0]),
+);
+const labelOf: Record<string, string> = {
+  css: "CSS",
+  javascript: "JavaScript",
+  browser: "Browser",
+  go: "Go",
+  engineering: "Engineering",
+  note: "Other",
+};
+---
+
+<BaseLayout title="Notes" description="CSS、浏览器、工程化——从 Obsidian 同步而来的前端知识库。" active="notes">
+  <div class="wrap">
+    <section class="head">
+      <p class="mono-label rise">Notes · {items.length} entries</p>
+      <h1 class="display rise">笔记与文档</h1>
+      <p class="lede rise">
+        从 <a href="https://github.com/ShallowDr1Am/myObsidian" target="_blank" rel="noopener">Obsidian 知识库</a>自动同步而来，
+        每次 push 都会重新构建。分类按 Obsidian 目录推断。
+      </p>
+    </section>
+
+    {orderedGroups.map(([category, list]) => (
+      <section class="group rise" aria-labelledby={`g-${category}`}>
+        <div class="g-head">
+          <h2 id={`g-${category}`} class="mono-label">{labelOf[category] ?? category}</h2>
+          <span class="mono-label">{String(list.length).padStart(2, "0")}</span>
+        </div>
+        <ol class="check">
+          {list.map((n, i) => (
+            <li>
+              <span class="i">{String(i + 1).padStart(2, "0")}</span>
+              <a href={href(`/notes/${n.slug}/`)}>{n.title}</a>
+              <span class="c">{n.slug}.md</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .head { padding-block: 120px 72px; border-bottom: 1px solid var(--hair-strong); }
+  .head .display { font-size: clamp(44px, 6vw, 88px); margin-top: var(--s-5); }
+  .lede { margin: var(--s-5) 0 0; color: var(--ink-2); max-width: 52ch; }
+  .lede a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  .group { padding-block: 56px; }
+  .g-head { display: flex; justify-content: space-between; margin-bottom: var(--s-4); }
+  .check {
+    margin: 0; padding: 0; list-style: none;
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-8);
+    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-2);
+  }
+  .check li {
+    display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: baseline;
+    padding: 13px 0; border-bottom: 1px solid var(--hair);
+  }
+  .check li a {
+    font-family: var(--font-sans); font-size: var(--text-base); color: var(--ink);
+    transition: color var(--dur) var(--ease-out); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .check li:hover a { color: var(--accent); }
+  .check .i, .check .c { color: var(--ink-3); font-size: var(--text-2xs); }
+  @media (max-width: 720px) {
+    .head { padding-block: 72px 48px; }
+    .check { grid-template-columns: 1fr; }
+  }
+</style>

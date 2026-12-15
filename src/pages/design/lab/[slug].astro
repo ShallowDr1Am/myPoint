@@ -1,0 +1,50 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Prose from "../../../components/Prose.astro";
+import { href } from "../../../lib/href";
+
+export async function getStaticPaths() {
+  const labs = (await getCollection("lab")).filter((l) => !l.data.draft);
+  return labs.map((lab) => ({ params: { slug: lab.id }, props: { lab } }));
+}
+
+const { lab } = Astro.props;
+const { Content } = await render(lab);
+const d = lab.data;
+const fmt = (x: Date) => x.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={d.title} description={d.summary} active="design">
+  <div class="wrap article">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href={href("/design/lab/")}>← Craft Lab</a>
+      <span class="mono-label">W{String(d.week).padStart(2, "0")} · {d.kind} · {fmt(d.date)}</span>
+    </nav>
+    <header class="ah">
+      <p class="mono-label kicker">Experiment</p>
+      <h1 class="display">{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+    </header>
+    <Prose>
+      <Content />
+    </Prose>
+    <footer class="af">
+      <a class="back" href={href("/design/lab/")}>← 返回 Craft Lab</a>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .article { max-width: 880px; padding-block: var(--s-7) var(--s-9); }
+  .crumbs { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); margin-bottom: var(--s-7); }
+  .crumbs a { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-3); transition: color var(--dur) var(--ease-out); }
+  .crumbs a:hover { color: var(--ink); }
+  .ah { margin-bottom: var(--s-7); padding-bottom: var(--s-5); border-bottom: 1px solid var(--hair-strong); }
+  .kicker { margin: 0 0 var(--s-3); color: var(--accent); }
+  .ah .display { font-size: clamp(36px, 5vw, 64px); font-weight: 400; }
+  .lede { margin: var(--s-5) 0 0; font-size: var(--text-md); line-height: 1.7; color: var(--ink-2); max-width: 52ch; }
+  .af { margin-top: var(--s-8); padding-top: var(--s-5); border-top: 1px solid var(--hair); }
+  .back { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-3); transition: color var(--dur) var(--ease-out); }
+  .back:hover { color: var(--accent); }
+</style>
