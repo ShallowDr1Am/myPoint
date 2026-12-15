@@ -19,9 +19,9 @@ const noteItems = notes
   .sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title, "zh"));
 
 const featuredWorks = works.slice(0, 2);
-const previewLabs = labs.slice(0, 4);
+const previewLabs = labs.slice(0, 6);
 const KIND_SUB: Record<string, string> = { typography: "1.25 模数 · 8 档", color: "OKLCH · 9 阶", motion: "150–300ms", layout: "不对称构图", component: "React Island" };
-const labKind = (i: number) => `实验 · ${String(i + 1).padStart(2, "0")}`;
+const labKind = (week: number, i: number) => `第 ${week} 周 · ${String(i + 1).padStart(2, "0")}`;
 const labSub = (k: string) => KIND_SUB[k] ?? k;
 const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(fileStemOf(n.id)))).length;
 ---
@@ -91,19 +91,19 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
     <!-- 设计实验室 -->
     <section class="section" aria-labelledby="lab-h">
       <div class="sec-head">
-        <h3 id="lab-h">设计实验室</h3>
+        <h3 id="lab-h">设计实验室<span class="sub">第 1 周 · 空间与透气</span></h3>
         <a class="mono-label" href={href("/design/lab/")}>进入实验室 →</a>
       </div>
       <div class="lab">
         {previewLabs.map((item, i) => (
           <a class="cell glass-lite hover" href={href(`/design/lab/${item.id}/`)}>
-            <span class="k">{labKind(i)}</span>
+            <span class="k">{labKind(item.data.week, i)}</span>
             <span class="g"><LabGlyph kind={item.data.kind} index={i} /></span>
             <h5>{item.data.title}</h5>
             <small>{labSub(item.data.kind)}</small>
           </a>
         ))}
-        {Array.from({ length: Math.min(2, Math.max(0, 4 - previewLabs.length)) }).map((_, i) => (
+        {Array.from({ length: Math.min(2, Math.max(0, 6 - previewLabs.length)) }).map((_, i) => (
           <span class="cell glass-lite is-empty">
             <span class="k">即将新增</span>
             <span class="g"><span class="plus">+</span></span>
@@ -175,6 +175,7 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
   .section.last { padding-bottom: var(--s-8); }
   .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s-5); }
   .sec-head h3 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+  .sec-head h3 .sub { font-size: 13px; font-weight: 400; color: var(--ink-3); margin-left: 14px; letter-spacing: 0; }
   .sec-head a { transition: color var(--dur); }
   .sec-head a:hover { color: var(--accent); }
   .empty { color: var(--ink-3); margin: 0; }

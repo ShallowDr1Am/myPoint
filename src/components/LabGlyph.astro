@@ -3,6 +3,7 @@
  * LabGlyph — Lab 实验在列表里的“迷你可视化”
  * 不依赖任何 JS；用 CSS 画出每种实验类型的一个代表性图形。
  * 图形本身就是实验的内容：字号尺、色阶、缓动、网格、组件。
+ * 配色使用银灰系统 token（见 tokens.css）。
  */
 interface Props {
   kind: "typography" | "color" | "motion" | "layout" | "component";
@@ -10,41 +11,68 @@ interface Props {
 }
 const { kind, index = 0 } = Astro.props;
 const palettes = [
-  ["#c8452c", "#1c1a17", "#f7f4ee", "#2f5d62"],
-  ["#e5a37a", "#d9744f", "#c8452c", "#8fb1b0"],
-  ["#f7f4ee", "#cfc5b4", "#8c8378", "#1c1a17"],
+  ["var(--accent)", "var(--ink)", "#fff", "#cbd5e1"],
+  ["#6fd6f2", "#7ab8f5", "var(--accent)", "#1e293b"],
+  ["#fff", "var(--wall)", "var(--ink-3)", "var(--ink)"],
 ];
 const palette = palettes[index % palettes.length];
+const steps = [1, 0.66, 0.4];
 ---
 
 <span class:list={["glyph", kind]}>
-  {kind === "typography" && <span class="big">Aa</span>}
+  {kind === "typography" && (
+    <span class="type">
+      <span class="big">Aa</span>
+      <span class="scale">{steps.map((s) => <i style={`width:${s * 100}%`} />)}</span>
+    </span>
+  )}
   {kind === "color" && (
     <span class="sw">{palette.map((c) => <i style={`background:${c}`} />)}</span>
   )}
   {kind === "motion" && (
-    <span class="bez"><b>ease-out</b>(.2,.8,.2,1)</span>
+    <span class="motion">
+      <span class="track"><i class="dot" /></span>
+      <span class="bez">ease-out (.2,.9,.25,1)</span>
+    </span>
   )}
   {kind === "layout" && (
-    <span class="g"><i class="a" /><i /></span>
+    <span class="g"><i class="a" /><i /><i /><i class="b" /><i /></span>
   )}
   {kind === "component" && (
-    <span class="btn">Button</span>
+    <span class="comp"><span class="seg"><i class="on" /><i /><i /></span><span class="btn">按钮</span></span>
   )}
 </span>
 
 <style>
-  .glyph { display: inline-grid; place-items: center; }
-  .big { font-family: var(--font-sans); font-weight: 300; font-size: 72px; letter-spacing: -0.05em; line-height: 1; }
-  .sw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 52%; }
-  .sw i { aspect-ratio: 1.4; display: block; border-radius: var(--r-sm); }
-  .bez { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); text-align: center; }
-  .bez b { display: block; font-weight: 500; font-size: 14px; color: var(--ink); margin-bottom: 6px; }
-  .g { width: 52%; display: grid; grid-template-columns: 7fr 5fr; gap: 4px; }
-  .g i { display: block; height: 34px; background: var(--wall); }
-  .g i.a { background: var(--ink); }
-  .btn {
-    font-family: var(--font-mono); font-size: 11px; color: var(--paper);
-    background: var(--ink); padding: 10px 16px; border-radius: 999px;
-  }
+  .glyph { display: grid; place-items: center; width: 100%; height: 100px; }
+
+  /* 排版：大字 + 一条比例尺 */
+  .type { display: grid; gap: 10px; justify-items: center; }
+  .big { font-weight: 300; font-size: 56px; letter-spacing: -0.05em; line-height: 1; color: var(--ink); }
+  .scale { display: grid; gap: 5px; width: 90px; justify-items: start; }
+  .scale i { display: block; height: 3px; border-radius: 2px; background: var(--ink); opacity: 0.75; }
+  .scale i:nth-child(n+4) { display: none; }
+
+  /* 色彩：四宫格 */
+  .sw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 96px; }
+  .sw i { aspect-ratio: 1.5; display: block; border-radius: 8px; box-shadow: 0 4px 12px -4px rgba(30, 50, 90, 0.3), 0 1px 0 rgba(255, 255, 255, 0.8) inset; }
+
+  /* 动效：一条轨道 + 圆点 + 曲线说明 */
+  .motion { display: grid; gap: 10px; justify-items: center; }
+  .track { width: 110px; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.55); border: 1px solid var(--hair); display: grid; align-items: center; padding: 0 5px; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); margin-left: auto; box-shadow: 0 2px 8px -2px var(--accent); }
+  .bez { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); }
+
+  /* 布局：7:5 不对称网格 */
+  .g { width: 112px; height: 64px; display: grid; grid-template-columns: 7fr 5fr; grid-template-rows: 1fr 1fr; gap: 4px; }
+  .g i { display: block; height: 100%; border-radius: 5px; background: rgba(20, 23, 32, 0.08); }
+  .g i.a { background: var(--ink); grid-row: span 2; }
+  .g i.b { background: var(--accent-soft); }
+
+  /* 组件：分段控件 + 按钮 */
+  .comp { display: grid; gap: 10px; justify-items: center; }
+  .seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 8px; background: rgba(255, 255, 255, 0.6); border: 1px solid var(--hair); }
+  .seg i { width: 18px; height: 12px; border-radius: 5px; display: block; background: rgba(20, 23, 32, 0.08); }
+  .seg i.on { background: #fff; box-shadow: 0 1px 3px -1px rgba(20, 23, 32, 0.25); }
+  .btn { font-size: 11px; font-weight: 500; color: #fff; background: var(--ink); padding: 5px 14px; border-radius: 999px; }
 </style>
