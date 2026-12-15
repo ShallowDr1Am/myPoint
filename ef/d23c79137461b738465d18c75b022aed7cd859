@@ -1,0 +1,35 @@
+package-lock.json
+  s_a991a0ca09979c::t_3a12905c0670da 21,3246-3252,4900-4906,4931-4948,5347-5359
+package.json
+  s_a991a0ca09979c::t_20b56099a61f0b 34
+src/components/LabGlyph.astro
+  s_a991a0ca09979c::t_7854fae71bd53a 3,5-7,9,13-23,26
+src/components/SiteHeader.astro
+  s_a991a0ca09979c::t_6e8ca6ef5e110b 16-18,25,49-50
+src/components/Sketch.astro
+  s_a991a0ca09979c::t_64ee1f318b430f 1-59
+src/lib/sketch.ts
+  s_a991a0ca09979c::t_4c2dc478c36e60 1-176
+src/pages/design/index.astro
+  s_a991a0ca09979c::t_b3a71aa594f8c6 56
+src/pages/design/lab/index.astro
+  s_a991a0ca09979c::t_a08432becbfea3 39
+src/pages/index.astro
+  s_a991a0ca09979c::t_6d1a8108859090 6-7,57,61,65,69,106,114,171-173,201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612110018.113",
+  "base_commit_sha": "efd23c79137461b738465d18c75b022aed7cd859",
+  "prompts": {},
+  "sessions": {
+    "s_a991a0ca09979c": {
+      "agent_id": {
+        "tool": "deepseek-harness",
+        "id": "session-3bb8989d-46a3-4066-b070-9d6a655a7ea3",
+        "model": "glm-5.4-nexus"
+      },
+      "human_author": "ShallowDr1Am <邮箱[1].个人.邮箱>"
+    }
+  }
+}
