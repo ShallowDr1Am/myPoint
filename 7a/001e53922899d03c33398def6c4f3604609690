@@ -1,0 +1,25 @@
+src/content/works/multi-brand-theme.md
+  s_a991a0ca09979c::t_876047c695f880 1-51
+src/pages/index.astro
+  s_a991a0ca09979c::t_7bfa6cb9e7f631 2-7,9-23,25-84,86-90,93-107,110-315
+src/pages/notes/[...slug].astro
+  s_a991a0ca09979c::t_a470780a17d775 2-6,9,11,18-19,21-52
+src/pages/notes/index.astro
+  s_a991a0ca09979c::t_18bf45159ac493 1-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612110018.113",
+  "base_commit_sha": "7a001e53922899d03c33398def6c4f3604609690",
+  "prompts": {},
+  "sessions": {
+    "s_a991a0ca09979c": {
+      "agent_id": {
+        "tool": "deepseek-harness",
+        "id": "session-3bb8989d-46a3-4066-b070-9d6a655a7ea3",
+        "model": "glm-5.4-nexus"
+      },
+      "human_author": "zhouyongqiang <zhouyongqiang@didiglobal.com>"
+    }
+  }
+}
