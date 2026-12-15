@@ -8,7 +8,8 @@ import { href } from "../lib/href";
 
 const notes = await getCollection("notes");
 const works = (await getCollection("works")).filter((w) => !w.data.draft).sort((a, b) => a.data.order - b.data.order);
-const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+// 实验按日期正序：学习顺序就是阅读顺序（周一在周五前面）
+const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
 
 const noteItems = notes
   .filter((n) => !(!n.id.includes("/") && /^readme$/i.test(fileStemOf(n.id))))
