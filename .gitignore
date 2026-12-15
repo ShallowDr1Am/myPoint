@@ -23,4 +23,8 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-docs/
+# docs/ 用于设计文档（superpowers specs & plans），不再忽略
+
+# generated legacy redirect pages (scripts/gen-redirects.mjs)
+public/_redirects/
+

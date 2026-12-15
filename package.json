@@ -1,19 +1,24 @@
 {
-  "name": "dimensional-disk",
+  "name": "mypoint",
   "type": "module",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zhou Yongqiang — design engineer portfolio, craft lab, and frontend notes (Astro + GitHub Pages)",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "preprocess": "node scripts/preprocess-notes.js",
-    "dev": "npm run preprocess && astro dev",
-    "build": "npm run preprocess && astro build",
+    "dev": "npm run redirects && astro dev",
+    "redirects": "node scripts/gen-redirects.mjs",
+    "prebuild": "npm run redirects",
+    "build": "node scripts/clean-content-cache.mjs && npm run redirects && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check",
+    "test": "node --experimental-strip-types --test src/lib/*.test.mjs"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.2.4",
+    "@astrojs/sitemap": "^3.4.1",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.2.4",
     "astro": "^6.1.9",
@@ -23,5 +28,9 @@
   },
   "overrides": {
     "vite": "^7.3.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
   }
 }

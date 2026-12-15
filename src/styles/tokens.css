@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Design Tokens — “银灰空间”（Spatial UI / visionOS 风格）
+   --------------------------------------------------------------------------
+   这是全站唯一的视觉决策源。页面与组件只允许消费这里的变量，
+   不允许在组件里写新的颜色 / 字号 / 间距字面量。
+
+   基调：透气灰 · 亮（银灰冷调底 + 白/淡蓝环境光 + 白玻璃面板）
+   规则来源：ui-ux-pro-max「Spatial UI (VisionOS)」
+     - 磨砂玻璃 15–30% 透明 + 1px 内高光，不用实色边框
+     - 聚焦时平滑浮起（translateY + 阴影扩展）
+     - 间距 1.5× 于常规，保证“透气”
+   ========================================================================== */
+
+:root {
+  /* ---------- 颜色：表面 ---------- */
+  --paper: #e6e8eb;        /* 页面底色：银灰（冷调） */
+  --paper-top: #f0f2f4;    /* 环境光：顶部更亮 */
+  --paper-bottom: #d9dce0; /* 环境光：底部略深 */
+  --wall: #dadde1;         /* 次级表面：作品墙 / 代码块底 */
+  --wall-2: #cfd3d8;
+
+  /* ---------- 颜色：文字 ---------- */
+  --ink: #141720;          /* 主文字：近黑（带一点蓝） */
+  --ink-2: #4b5260;        /* 次级文字 */
+  --ink-3: #868d9a;        /* 三级文字：元信息 */
+  --ghost: #d6dade;        /* 巨大幽灵编号 */
+
+  /* ---------- 颜色：线条（半透明白，不是实色）---------- */
+  --hair: rgba(20, 23, 32, 0.08);
+  --hair-strong: rgba(20, 23, 32, 0.18);
+
+  /* ---------- 颜色：强调（唯一强调色：天光蓝）---------- */
+  --accent: #3b82f6;
+  --accent-deep: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+
+  /* ---------- 颜色：深色面板（代码块 / 深色封面）---------- */
+  --dark: #141720;
+  --dark-2: #1f2228;
+  --dark-line: rgba(255, 255, 255, 0.1);
+  --dark-text: #f1f3f6;
+  --dark-muted: #868d9a;
+
+  /* ---------- 玻璃三件套 ---------- */
+  --glass: rgba(255, 255, 255, 0.5);
+  --glass-strong: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(22px) saturate(1.5);
+  --glass-shadow:
+    0 10px 40px -18px rgba(30, 50, 90, 0.2),
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.03) inset;
+  --glass-shadow-hover:
+    0 26px 60px -24px rgba(30, 50, 90, 0.3),
+    0 1px 0 rgba(255, 255, 255, 1) inset;
+  /* 轻玻璃：无 backdrop-filter 的“假玻璃”，用于大量小卡片（性能） */
+  --glass-lite: rgba(255, 255, 255, 0.42);
+  --glass-lite-border: rgba(255, 255, 255, 0.6);
+  --glass-lite-shadow:
+    0 6px 24px -14px rgba(30, 50, 90, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  /* 环境光斑颜色 */
+  --glow-a: #ffffff;
+  --glow-b: #c9d3e0;
+  --glow-c: #dfe6ee;
+
+  /* ---------- 字体 ---------- */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  /* 衬线保留给长文笔记标题（可选），默认不用 */
+  --font-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+
+  /* ---------- 字号尺度（1.25 模数，8 档；显示级另用 clamp）---------- */
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-md: 17px;
+  --text-lg: 22px;
+  --text-xl: 32px;
+  --text-2xl: 56px;
+
+  /* ---------- 行高 ---------- */
+  --leading-tight: 1.1;
+  --leading-snug: 1.4;
+  --leading-normal: 1.65;
+  --leading-prose: 1.8;
+
+  /* ---------- 字距 ---------- */
+  --tracking-tight: -0.035em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.12em;
+
+  /* ---------- 间距（1.5× 于常规，保证透气）---------- */
+  --s-1: 6px;
+  --s-2: 12px;
+  --s-3: 18px;
+  --s-4: 28px;
+  --s-5: 40px;
+  --s-6: 56px;
+  --s-7: 80px;
+  --s-8: 112px;
+  --s-9: 144px;
+  --s-10: 192px;
+
+  /* ---------- 版心 ---------- */
+  --wrap: 1360px;
+  --gutter: 72px;
+  --measure: 44ch;
+
+  /* ---------- 圆角（空间感：大圆角）---------- */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  /* ---------- 动效 ---------- */
+  --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --dur-fast: 160ms;
+  --dur: 240ms;
+  --dur-slow: 450ms;
+}

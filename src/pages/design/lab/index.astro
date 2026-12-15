@@ -1,0 +1,74 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import LabGlyph from "../../../components/LabGlyph.astro";
+import { href } from "../../../lib/href";
+import { labKindLabel } from "../../../lib/notes";
+
+const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+const WEEK_THEME: Record<number, string> = { 1: "空间与透气", 2: "色彩系统", 3: "排版", 4: "层级与质感", 5: "动效", 6: "叙事" };
+const byWeek = new Map<number, typeof labs>();
+for (const l of labs) { const arr = byWeek.get(l.data.week) ?? []; arr.push(l); byWeek.set(l.data.week, arr); }
+---
+
+<BaseLayout title="设计实验室" description="排版、色彩、动效、组件——每周一个碎片时间做的小实验。" active="design">
+  <div class="wrap">
+    <section class="head">
+      <p class="mono-label rise">设计实验室 · {labs.length} 个实验</p>
+      <h1 class="display rise">设计实验室</h1>
+      <p class="lede rise">
+        规则很简单：每周一个 20 分钟能做完的小实验，每次只改一个变量。
+        实验不追求“完成度”，追求的是把一个判断做出来、放上去、回头看。
+      </p>
+    </section>
+
+    {labs.length === 0 && (
+      <p class="empty">实验室还空着。<a href={href("/design/")}>回到设计与作品 →</a></p>
+    )}
+
+    {[...byWeek.entries()].sort((a, b) => b[0] - a[0]).map(([week, items]) => (
+      <section class="week">
+        <div class="week-h">
+          <h2>第 {week} 周<span>{WEEK_THEME[week] ?? ""}</span></h2>
+          <span class="mono-label">{String(items.length).padStart(2, "0")} 个实验</span>
+        </div>
+        <div class="wall">
+          {items.map((item, i) => (
+            <a class="cell glass-lite hover" href={href(`/design/lab/${item.id}/`)}>
+              <span class="vis"><LabGlyph kind={item.data.kind} index={i} /></span>
+              <span class="cap">
+                <span class="mono-label">{labKindLabel(item.data.kind)} · {fmt(item.data.date)}</span>
+                <span class="t">{item.data.title}</span>
+                <span class="s">{item.data.summary}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .head { padding-block: 120px 72px; border-bottom: 0; }
+  .head .display { font-size: clamp(44px, 6vw, 88px); margin-top: var(--s-5); }
+  .lede { margin: var(--s-5) 0 0; color: var(--ink-2); max-width: 56ch; }
+  .empty { padding-block: var(--s-8); color: var(--ink-3); }
+  .empty a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  .week { padding-block: var(--s-6) 0; }
+  .week-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s-4); }
+  .week-h h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+  .week-h h2 span { font-size: 14px; font-weight: 400; color: var(--ink-3); margin-left: 12px; }
+  .wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); }
+  .cell { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); }
+  .cell .vis { aspect-ratio: 1; display: grid; place-items: center; }
+  .cap { display: flex; flex-direction: column; gap: 6px; }
+  .cap .t { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 500; }
+  .cap .s { font-size: var(--text-sm); color: var(--ink-2); line-height: 1.6; }
+  @media (max-width: 960px) {
+    .head { padding-block: var(--s-7) var(--s-5); }
+    .wall { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) { .wall { grid-template-columns: 1fr; } }
+</style>

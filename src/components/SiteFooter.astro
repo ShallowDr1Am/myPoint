@@ -1,0 +1,34 @@
+---
+import { href } from "../lib/href";
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap inner">
+    <span>© {year} Zhou Yongqiang</span>
+    <nav aria-label="页脚">
+      <a href={href("/notes/llms.txt")}>LLMs.txt</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/ShallowDr1Am/myPoint" target="_blank" rel="me noopener">源码</a>
+      <span aria-hidden="true">·</span>
+      <a href="mailto:shallowdr1am@gmail.com">邮件</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--s-7) 40px;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+  .inner { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); }
+  nav { display: flex; gap: var(--s-2); }
+  a { transition: color var(--dur) var(--ease-out); }
+  a:hover { color: var(--accent); }
+  @media (max-width: 720px) {
+    .inner { flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+  }
+</style>
