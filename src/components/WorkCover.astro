@@ -1,0 +1,71 @@
+---
+/**
+ * WorkCover — 没有真实截图时的封面占位
+ * 用纯 CSS 画出两种“像作品”的图形：token 色板（light）/ 组件面板（dark）。
+ * 一旦案例有真实封面图（frontmatter.cover），首页会直接用 <img>，不再渲染这个。
+ */
+interface Props {
+  kind?: "light" | "dark";
+  tags?: string[];
+}
+const { kind = "light", tags = [] } = Astro.props;
+const lightTokens = ["#f7f4ee", "#e9e2d6", "#cfc5b4", "#8c8378", "#3e3a35", "#1c1a17", "#f1d9d2", "#e5a37a", "#d9744f", "#c8452c", "#2f5d62", "#8fb1b0"];
+const darkTokens = ["#0f0e0d", "#1a1917", "#262421", "#3a3733", "#5a544c", "#8c8378", "#1f3b3e", "#2f5d62", "#4f8a86", "#8fb1b0", "#d9744f", "#c8452c"];
+const tokens = kind === "dark" ? darkTokens : lightTokens;
+---
+
+<span class:list={["cover-art", kind]}>
+  {kind === "light" ? (
+    <span class="tokens">{tokens.map((c) => <i style={`background:${c}`} />)}</span>
+  ) : (
+    <span class="panel">
+      <span class="row">
+        <span class="k">seed</span>
+        <span class="chips">{(tags.length ? tags : ["Brand A", "Brand B", "Brand C"]).slice(0, 3).map((t) => <span class="chip on">{t}</span>)}</span>
+      </span>
+      <span class="ramp">{tokens.map((c) => <i style={`background:${c}`} />)}</span>
+      <span class="bars">
+        <i style="width: 62%" /><i style="width: 40%" /><i style="width: 78%" />
+      </span>
+    </span>
+  )}
+</span>
+
+<style>
+  .cover-art { position: absolute; inset: 0; display: grid; }
+  .tokens { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr 1fr; height: 100%; }
+  .tokens i { display: block; }
+
+  .panel {
+    margin: auto; width: min(72%, 760px);
+    display: grid; gap: 18px;
+    padding: 28px 32px;
+    background: var(--dark-2);
+    border: 1px solid var(--dark-line);
+    border-radius: var(--r-lg);
+    color: var(--dark-text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .row { display: flex; align-items: center; gap: 14px; }
+  .k { color: var(--dark-muted); letter-spacing: 0.12em; text-transform: uppercase; width: 48px; }
+  .chips { display: flex; gap: 6px; }
+  .chip {
+    height: 22px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid var(--dark-line); display: inline-grid; place-items: center;
+    color: var(--dark-muted);
+  }
+  .chip.on { background: var(--dark-text); color: var(--dark); border-color: var(--dark-text); }
+  .ramp { display: grid; grid-template-columns: repeat(12, 1fr); height: 28px; border-radius: var(--r-sm); overflow: hidden; }
+  .ramp i { display: block; }
+  .bars { display: grid; gap: 6px; }
+  .bars i { display: block; height: 5px; border-radius: 3px; background: var(--dark-line); }
+  .bars i:first-child { background: var(--accent); }
+  @media (max-width: 640px) {
+    .panel { width: 88%; padding: 16px; gap: 12px; font-size: 10px; }
+    .row { flex-wrap: nowrap; gap: 8px; overflow: hidden; }
+    .k { width: auto; flex: none; }
+    .chips { flex-wrap: nowrap; overflow: hidden; }
+    .chip { height: 18px; padding: 0 8px; white-space: nowrap; flex: none; }
+  }
+</style>

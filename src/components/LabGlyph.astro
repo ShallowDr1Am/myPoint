@@ -1,0 +1,50 @@
+---
+/**
+ * LabGlyph — Lab 实验在列表里的“迷你可视化”
+ * 不依赖任何 JS；用 CSS 画出每种实验类型的一个代表性图形。
+ * 图形本身就是实验的内容：字号尺、色阶、缓动、网格、组件。
+ */
+interface Props {
+  kind: "typography" | "color" | "motion" | "layout" | "component";
+  index?: number;
+}
+const { kind, index = 0 } = Astro.props;
+const palettes = [
+  ["#c8452c", "#1c1a17", "#f7f4ee", "#2f5d62"],
+  ["#e5a37a", "#d9744f", "#c8452c", "#8fb1b0"],
+  ["#f7f4ee", "#cfc5b4", "#8c8378", "#1c1a17"],
+];
+const palette = palettes[index % palettes.length];
+---
+
+<span class:list={["glyph", kind]}>
+  {kind === "typography" && <span class="big">Aa</span>}
+  {kind === "color" && (
+    <span class="sw">{palette.map((c) => <i style={`background:${c}`} />)}</span>
+  )}
+  {kind === "motion" && (
+    <span class="bez"><b>ease-out</b>(.2,.8,.2,1)</span>
+  )}
+  {kind === "layout" && (
+    <span class="g"><i class="a" /><i /></span>
+  )}
+  {kind === "component" && (
+    <span class="btn">Button</span>
+  )}
+</span>
+
+<style>
+  .glyph { display: inline-grid; place-items: center; }
+  .big { font-family: var(--font-serif); font-weight: 300; font-size: 84px; letter-spacing: -0.04em; line-height: 1; }
+  .sw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 52%; }
+  .sw i { aspect-ratio: 1.4; display: block; border-radius: var(--r-sm); }
+  .bez { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); text-align: center; }
+  .bez b { display: block; font-weight: 500; font-size: 14px; color: var(--ink); margin-bottom: 6px; }
+  .g { width: 52%; display: grid; grid-template-columns: 7fr 5fr; gap: 4px; }
+  .g i { display: block; height: 34px; background: var(--wall); }
+  .g i.a { background: var(--ink); }
+  .btn {
+    font-family: var(--font-mono); font-size: 11px; color: var(--paper);
+    background: var(--ink); padding: 10px 16px; border-radius: 999px;
+  }
+</style>

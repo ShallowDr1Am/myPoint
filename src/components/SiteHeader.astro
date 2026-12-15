@@ -1,0 +1,91 @@
+---
+/**
+ * SiteHeader — 顶部导航：左侧衬线签名 + 右侧等宽小字链接
+ * 移动端：链接字号不变、间距收紧；保持一行。
+ */
+interface NavItem {
+  href: string;
+  label: string;
+  key: "index" | "design" | "notes" | "about";
+}
+import { href } from "../lib/href";
+
+interface Props {
+  active?: "index" | "design" | "notes" | "about";
+  nav: NavItem[];
+}
+const { active, nav } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="sig" href={href("/")} aria-label="返回首页">
+      <span class="name">Zhou Yongqiang</span>
+      <span class="role">design engineer</span>
+    </a>
+    <nav aria-label="主导航">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={active === item.key ? "page" : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+      <a class="ext" href="https://github.com/ShallowDr1Am" target="_blank" rel="me noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--hair);
+  }
+  .bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-6);
+    padding-block: 26px;
+  }
+  .sig { display: inline-flex; align-items: baseline; gap: var(--s-2); }
+  .sig .name {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+  .sig .role {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+  nav { display: flex; align-items: baseline; gap: var(--s-7); }
+  ul { display: flex; gap: 36px; margin: 0; padding: 0; list-style: none; }
+  ul a, .ext {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--ink-3);
+    transition: color var(--dur) var(--ease-out);
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+  }
+  ul a:hover, .ext:hover { color: var(--ink); }
+  ul a[aria-current="page"] {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  .ext:hover { color: var(--accent); }
+
+  @media (max-width: 720px) {
+    .bar { padding-block: 18px; gap: var(--s-3); }
+    .sig .name { font-size: 15px; white-space: nowrap; }
+    .sig .role { display: none; }
+    nav { gap: var(--s-3); }
+    ul { gap: 14px; }
+    ul a, .ext { font-size: var(--text-2xs); letter-spacing: 0.1em; }
+    .ext { display: none; }
+  }
+</style>

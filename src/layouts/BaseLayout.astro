@@ -1,0 +1,83 @@
+---
+import "../styles/global.css";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { href } from "../lib/href";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** 当前导航高亮项 */
+  active?: "index" | "design" | "notes" | "about";
+  /** 额外的 <head> 内容，比如 OG 图 */
+  head?: string;
+}
+
+const SITE_NAME = "Zhou Yongqiang";
+const SITE_TAGLINE = "Design Engineer · 用工程的精度，做有温度的界面";
+
+const { title, description = SITE_TAGLINE, active, head } = Astro.props;
+const pageTitle = title === SITE_NAME ? `${SITE_NAME} — Design Engineer` : `${title} · ${SITE_NAME}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+
+interface NavItem {
+  href: string;
+  label: string;
+  key: Props["active"];
+}
+const nav: NavItem[] = [
+  { href: href("/"), label: "Index", key: "index" },
+  { href: href("/design/"), label: "Design", key: "design" },
+  { href: href("/notes/"), label: "Notes", key: "notes" },
+  { href: href("/about/"), label: "About", key: "about" },
+];
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
+    <link rel="sitemap" href={href("/sitemap.xml")} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta name="theme-color" content="#f7f4ee" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    {head && <Fragment set:html={head} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到正文</a>
+    <SiteHeader active={active} nav={nav} />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    padding: 8px 12px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    z-index: 100;
+  }
+  .skip:focus { left: 8px; top: 8px; }
+</style>
