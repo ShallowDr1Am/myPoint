@@ -1,0 +1,27 @@
+public/sketch-demo/index.html
+  s_a991a0ca09979c::t_c0099a7ceccf44 1-51
+public/sketch-demo/nav-active.html
+  s_a991a0ca09979c::t_91c3fd5cb88e55 1-83
+public/sketch-demo/rough.html
+  s_a991a0ca09979c::t_79b2617e54885a 1-187
+public/sketch-demo/rough.js
+  s_a991a0ca09979c::t_58c2c902187a7b 1
+public/sketch-demo/sketch.html
+  s_a991a0ca09979c::t_e8fdb03edc6afd 1-158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612110018.113",
+  "base_commit_sha": "38b784c36888cccca354fbbf22529db98c6319e9",
+  "prompts": {},
+  "sessions": {
+    "s_a991a0ca09979c": {
+      "agent_id": {
+        "tool": "deepseek-harness",
+        "id": "session-3bb8989d-46a3-4066-b070-9d6a655a7ea3",
+        "model": "glm-5.4-nexus"
+      },
+      "human_author": "ShallowDr1Am <邮箱[1].个人.邮箱>"
+    }
+  }
+}
