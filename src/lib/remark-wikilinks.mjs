@@ -1,46 +1,46 @@
 /**
- * remark-wikilinks.mjs — 在构建时把 Obsidian 的 [[双链]] 转成站内链接
+ * remark-wikilinks.mjs — 构建期把 Obsidian 的 [[双链]] 转成站内链接（不改写源文件）
  * --------------------------------------------------------------
- * 取代原来的 scripts/preprocess-notes.js：
- *  - 不再改写 src/content/notes 里的文件（那个目录归 Obsidian 同步机器人管）
- *  - 链接目标使用 BASE_URL 前缀，部署在 /myPoint/ 子路径下也不会断
+ * 解析顺序（与 Obsidian 一致）：
+ *   1. 目标写成完整相对路径（可省略 .md）→ 直接命中
+ *   2. 否则按“文件名”在全库任意目录查找（vault-index）
+ *   3. 都找不到 → 仍然生成链接，按 slug 直拼（保持原行为，不丢链接）
  *
- * 用法（astro.config.mjs）：
- *   markdown: { remarkPlugins: [remarkWikilinks] }
+ * 输出 URL：{base}/notes/{slug}/，slug 保留目录结构，如 /myPoint/notes/css/css-盒模型/
  *
- * 支持的语法：
- *   [[笔记名]]            → <a href="{base}/notes/笔记名-slug/">笔记名</a>
- *   [[笔记名|显示文本]]   → <a href="...">显示文本</a>
+ * 用法：remarkPlugins: [[remarkWikilinks, { base: "/myPoint", root: "src/content/notes" }]]
  */
 import { visit } from "unist-util-visit";
+import { buildVaultIndex, resolveNote } from "./vault-index.mjs";
 
 /** 与 src/lib/notes.ts 的 toSlug 保持一致（这里是 JS 版，供 remark 使用） */
 function toSlug(input) {
   return input
     .trim()
-    .toLowerCase()
-    .replace(/\.md$/i, "")
-    .replace(/\s+/g, "-")
-    .replace(/[^\p{Script=Han}\p{L}\p{N}\-_.~]/gu, "")
-    .replace(/-+/g, "-")
-    .replace(/^[.-]+|[.-]+$/g, "");
+    .replace(/\.(md|mdx)$/i, "")
+    .split("/")
+    .filter((seg) => seg && seg !== ".")
+    .map((seg) =>
+      seg
+        .toLowerCase()
+        .replace(/\s+/g, "-")
+        .replace(/[^\p{Script=Han}\p{L}\p{N}\-_.~]/gu, "")
+        .replace(/-+/g, "-")
+        .replace(/^[.-]+|[.-]+$/g, ""),
+    )
+    .join("/");
 }
 
-/**
- * @param {{ base?: string }} [options]
- *   base: 站点部署前缀（如 "/myPoint"）。由 astro.config.mjs 传入，
- *         因为 content loader 里拿不到 import.meta.env。
- */
 export function remarkWikilinks(options = {}) {
   const base = (options.base ?? "/").replace(/\/$/, "");
+  const index = buildVaultIndex(options.root ?? "src/content/notes");
   const NOTES_PREFIX = `${base}/notes/`;
 
   return (tree) => {
-    visit(tree, "text", (node, index, parent) => {
+    visit(tree, "text", (node, index_, parent) => {
       const value = node.value;
       if (!value || !value.includes("[[")) return;
 
-      // 把一段文本按 [[...]] 切开，交替生成 text / link 节点
       const parts = value.split(/(\[\[[^\]]+\]\])/g).filter(Boolean);
       if (!parts.some((p) => /^\[\[[^\]]+\]\]$/.test(p))) return;
 
@@ -48,15 +48,18 @@ export function remarkWikilinks(options = {}) {
         const m = part.match(/^\[\[([^\]]+)\]\]$/);
         if (!m) return { type: "text", value: part };
         const [target, alias] = m[1].split("|");
+        const text = (alias ?? target).trim();
+        const resolved = resolveNote(target, index);
+        const slug = toSlug(resolved ?? target);
         return {
           type: "link",
-          url: `${NOTES_PREFIX}${toSlug(target)}/`,
-          children: [{ type: "text", value: (alias ?? target).trim() }],
+          url: `${NOTES_PREFIX}${slug}/`,
+          children: [{ type: "text", value: text }],
         };
       });
 
-      parent.children.splice(index, 1, ...newChildren);
-      return index + newChildren.length; // 跳过刚插入的节点
+      parent.children.splice(index_, 1, ...newChildren);
+      return index_ + newChildren.length;
     });
   };
 }

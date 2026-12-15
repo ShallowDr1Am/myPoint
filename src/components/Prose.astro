@@ -109,6 +109,19 @@ const { class: className } = Astro.props;
     }
     .notes-prose td { padding: var(--s-3); border-bottom: 1px solid var(--hair); vertical-align: top; }
     .notes-prose img { border-radius: var(--r-md); border: 1px solid var(--hair); margin: 1.6em 0; }
+    /* 原库里找不到的附件：克制的占位，不阻断阅读 */
+    .notes-prose .asset-missing {
+      display: block;
+      margin: 1.6em 0;
+      padding: var(--s-5) var(--s-4);
+      border: 1px dashed var(--hair);
+      border-radius: var(--r-md);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--ink-3);
+      text-align: center;
+    }
+    .notes-prose .asset-missing::before { content: "附件缺失 · "; color: var(--accent); }
     .notes-prose hr { border: 0; border-top: 1px solid var(--hair); margin: 2.4em 0; }
   }
 </style>

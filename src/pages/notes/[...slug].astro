@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
-import { noteIdToSlug, noteTitle, categoryOf, NOTE_CATEGORY_LABEL } from "../../lib/notes";
+import { noteIdToSlug, noteTitle, categoryOf, noteCategoryLabel } from "../../lib/notes";
 import { href } from "../../lib/href";
 
 export async function getStaticPaths() {
@@ -23,7 +23,7 @@ const category = categoryOf(note.id, title);
   <div class="wrap article">
     <nav class="crumbs" aria-label="面包屑">
       <a href={href("/notes/")}>← 笔记</a>
-      <span class="mono-label">/ {NOTE_CATEGORY_LABEL[category] ?? category}</span>
+      <span class="mono-label">/ {noteCategoryLabel(category)}</span>
     </nav>
     <header class="ah">
       <h1 class="display">{title}</h1>

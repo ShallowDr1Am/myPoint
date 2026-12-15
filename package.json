@@ -11,7 +11,7 @@
     "dev": "npm run redirects && astro dev",
     "redirects": "node scripts/gen-redirects.mjs",
     "prebuild": "npm run redirects",
-    "build": "astro build",
+    "build": "node scripts/clean-content-cache.mjs && npm run redirects && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",

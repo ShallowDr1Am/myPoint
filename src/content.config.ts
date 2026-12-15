@@ -1,16 +1,17 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
-import { toSlug } from "./lib/notes";
+
 
 /**
  * notes：由 myObsidian 的 sync-to-astro workflow 自动同步，禁止手改目录内容。
- * id 用 slug 规范化（中文保留、空格→连字符），这样 URL 和 id 一致，不必再做映射。
+ * id = 原始相对路径（不含扩展名，保留大小写与空格），如 "infra/03-POJO 与 DAO 层"。
+ * 标题从 id 取文件名（noteTitle），URL 用 slug 规范化（noteIdToSlug），两者分离。
  */
 const notes = defineCollection({
   loader: glob({
     pattern: ["**/*.md", "**/*.mdx"],
     base: "./src/content/notes",
-    generateId: ({ entry }) => toSlug(entry.replace(/\.(md|mdx)$/i, "").replace(/^\.\//, "")),
+    generateId: ({ entry }) => entry.replace(/\.(md|mdx)$/i, "").replace(/^\.\//, ""),
   }),
 });
 

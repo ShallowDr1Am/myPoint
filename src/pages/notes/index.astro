@@ -1,17 +1,18 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { noteIdToSlug, noteTitle, categoryOf, NOTE_CATEGORY_LABEL, NOTE_CATEGORY_ORDER } from "../../lib/notes";
+import { noteIdToSlug, noteTitle, categoryOf, fileStemOf, noteCategoryLabel, NOTE_CATEGORY_ORDER } from "../../lib/notes";
 import { href } from "../../lib/href";
 
 const notes = await getCollection("notes");
 
 interface Item { slug: string; title: string; category: string; }
-// readme.md 是 Obsidian 模板残留，不进清单（仍可通过 URL 访问）
-const HIDDEN = /^(readme|index)$/i;
+// 根目录的 readme.md 是 Obsidian 模板残留，不进清单（仍可通过 URL 访问）；
+// 子目录里的 README（如 infra/refactor-lab/README）是正常内容，保留。
+const isHidden = (id: string) => !id.includes("/") && /^(readme|index)$/i.test(fileStemOf(id));
 
 const items: Item[] = notes
-  .filter((n) => !HIDDEN.test(n.id))
+  .filter((n) => !isHidden(n.id))
   .map((n) => {
     const title = noteTitle(n.id, n.body);
     return { slug: noteIdToSlug(n.id), title, category: categoryOf(n.id, title) };
@@ -27,7 +28,8 @@ for (const it of items) {
 const orderedGroups = [...groups.entries()].sort(
   (a, b) => NOTE_CATEGORY_ORDER.indexOf(a[0]) - NOTE_CATEGORY_ORDER.indexOf(b[0]),
 );
-const labelOf = NOTE_CATEGORY_LABEL;---
+const labelOf = noteCategoryLabel;
+---
 
 <BaseLayout title="笔记与文档" description="CSS、浏览器、工程化——从 Obsidian 同步而来的前端知识库。" active="notes">
   <div class="wrap">
@@ -43,7 +45,7 @@ const labelOf = NOTE_CATEGORY_LABEL;---
     {orderedGroups.map(([category, list]) => (
       <section class="group rise" aria-labelledby={`g-${category}`}>
         <div class="g-head">
-          <h2 id={`g-${category}`} class="mono-label">{labelOf[category] ?? category}</h2>
+          <h2 id={`g-${category}`} class="mono-label">{labelOf(category)}</h2>
           <span class="mono-label">{String(list.length).padStart(2, "0")}</span>
         </div>
         <ol class="check">

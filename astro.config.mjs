@@ -3,6 +3,7 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import remarkWikilinks from "./src/lib/remark-wikilinks.mjs";
+import remarkObsidianAssets from "./src/lib/remark-obsidian-assets.mjs";
 
 const BASE = "/myPoint";
 
@@ -16,7 +17,7 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   markdown: {
-    remarkPlugins: [[remarkWikilinks, { base: BASE }]],
+    remarkPlugins: [[remarkWikilinks, { base: BASE }], [remarkObsidianAssets, { root: "src/content/notes" }]],
     shikiConfig: {
       theme: "github-dark",
       wrap: true,
