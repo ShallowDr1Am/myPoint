@@ -1,0 +1,23 @@
+src/components/SiteFooter.astro
+  s_a991a0ca09979c::t_ccba5f706300dd 1-34
+src/components/SiteHeader.astro
+  s_a991a0ca09979c::t_ba9378b8428d70 1-91
+src/lib/notes.test.mjs
+  s_a991a0ca09979c::t_d7562c8c7de644 1-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612110018.113",
+  "base_commit_sha": "b45e27393044064cdc980ee26f752e1ee41e228a",
+  "prompts": {},
+  "sessions": {
+    "s_a991a0ca09979c": {
+      "agent_id": {
+        "tool": "deepseek-harness",
+        "id": "session-3bb8989d-46a3-4066-b070-9d6a655a7ea3",
+        "model": "glm-5.4-nexus"
+      },
+      "human_author": "zhouyongqiang <zhouyongqiang@didiglobal.com>"
+    }
+  }
+}
