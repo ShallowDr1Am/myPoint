@@ -63,7 +63,7 @@ const labelOf = noteCategoryLabel;
 </BaseLayout>
 
 <style>
-  .head { padding-block: 120px 72px; border-bottom: 1px solid var(--hair-strong); }
+  .head { padding-block: 120px 72px; border-bottom: 0; }
   .head .display { font-size: clamp(44px, 6vw, 88px); margin-top: var(--s-5); }
   .lede { margin: var(--s-5) 0 0; color: var(--ink-2); max-width: 52ch; }
   .lede a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
@@ -85,7 +85,7 @@ const labelOf = noteCategoryLabel;
   .check li:hover a { color: var(--accent); }
   .check .i, .check .c { color: var(--ink-3); font-size: var(--text-2xs); }
   @media (max-width: 720px) {
-    .head { padding-block: 72px 48px; }
+    .head { padding-block: var(--s-7) var(--s-5); }
     .check { grid-template-columns: 1fr; }
   }
 </style>

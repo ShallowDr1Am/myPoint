@@ -10,7 +10,6 @@ const notes = await getCollection("notes");
 const works = (await getCollection("works")).filter((w) => !w.data.draft).sort((a, b) => a.data.order - b.data.order);
 const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-// 首页 Notes 清单：排除根目录的 readme（教程占位），按分类 + 标题排序
 const noteItems = notes
   .filter((n) => !(!n.id.includes("/") && /^readme$/i.test(fileStemOf(n.id))))
   .map((n) => {
@@ -20,106 +19,105 @@ const noteItems = notes
   .sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title, "zh"));
 
 const featuredWorks = works.slice(0, 2);
-const previewLabs = labs.slice(0, 5);
+const previewLabs = labs.slice(0, 4);
+const KIND_SUB: Record<string, string> = { typography: "1.25 模数 · 8 档", color: "OKLCH · 9 阶", motion: "150–300ms", layout: "不对称构图", component: "React Island" };
+const labKind = (i: number) => `实验 · ${String(i + 1).padStart(2, "0")}`;
+const labSub = (k: string) => KIND_SUB[k] ?? k;
+const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(fileStemOf(n.id)))).length;
 ---
 
 <BaseLayout title="Zhou Yongqiang" active="index">
   <div class="wrap">
-    <!-- ============ Hero：巨型衬线 + 缩进错位 ============ -->
+    <!-- Hero：左标题 + 右玻璃身份卡 -->
     <section class="hero">
-      <p class="mono-label eyebrow rise">作品集 · 上海 · 2026</p>
-      <h1 class="display rise">
-        <span>用工程的精度，</span>
-        <span class="indent">做<em>有温度</em>的界面。</span>
-      </h1>
-      <div class="intro rise">
+      <div class="rise">
+        <p class="mono-label eyebrow">作品集 · 上海 · 2026</p>
+        <h1 class="display rise">用工程的精度，<br />做<span class="accent-grad">有温度</span>的界面。</h1>
         <p class="lead">
-          我是 Zhou Yongqiang，高级前端。在 React 与 Monorepo 之间搭系统，在 Ant Design 的 token 里找秩序；
-          现在正把业余时间投入到设计——这个站是我的作品、实验与笔记。
-        </p>
-        <p class="mono-meta">
-          <b>专注</b> — 设计系统 / 前端架构 / 视觉工艺<br />
-          <b>近况</b> — 6 周设计学习计划 · 第 1 / 6 周<br />
-          <b>技术栈</b> — React · Monorepo · Ant Design · Astro
+          高级前端。在 React 与 Monorepo 之间搭系统，在 Ant Design 的 token 里找秩序；
+          现在把业余时间投入设计——这个站是作品、实验与笔记的归档。
         </p>
       </div>
+      <aside class="idcard glass rise" aria-label="个人信息">
+        <dl>
+          <div><dt>专注</dt><dd>设计系统 / 前端架构 / 视觉工艺</dd></div>
+          <div><dt>近况</dt><dd>6 周设计学习计划 · 第 1 / 6 周</dd></div>
+          <div><dt>技术栈</dt><dd class="chips"><span>React</span><span>Monorepo</span><span>Ant Design</span><span>Astro</span></dd></div>
+        </dl>
+      </aside>
     </section>
 
-    <!-- ============ 两间展厅：01 Design / 02 Notes ============ -->
+    <!-- 两间展厅：并排玻璃卡 -->
     <section class="rooms rise" aria-label="站点入口">
-      <a class="room" href={href("/design/")}>
-        <span class="n">01</span>
-        <div class="body">
-          <h2>设计与作品<small>精选案例 · 设计实验室</small></h2>
-          <p>精选案例、设计系统实践，以及每周更新的设计小实验。</p>
-        </div>
-        <span class="arrow" aria-hidden="true">→</span>
+      <a class="room glass hover" href={href("/design/")}>
+        <span class="orb orb-a" aria-hidden="true"></span>
+        <span class="mono-label">01 · 设计</span>
+        <h2>设计与作品<small>精选案例 · 设计实验室</small></h2>
+        <p>精选案例、设计系统实践，以及每周更新的设计小实验。</p>
+        <span class="go" aria-hidden="true">→</span>
       </a>
-      <a class="room" href={href("/notes/")}>
-        <span class="n">02</span>
-        <div class="body">
-          <h2>笔记与文档<small>前端知识库</small></h2>
-          <p>CSS、浏览器、工程化——从 Obsidian 同步而来的前端知识库，持续沉淀。</p>
-        </div>
-        <span class="arrow" aria-hidden="true">→</span>
+      <a class="room glass hover" href={href("/notes/")}>
+        <span class="orb orb-b" aria-hidden="true"></span>
+        <span class="mono-label">02 · 笔记</span>
+        <h2>笔记与文档<small>前端知识库</small></h2>
+        <p>CSS、浏览器、基础设施、Agent——从 Obsidian 同步而来的 {noteTotal} 篇笔记。</p>
+        <span class="go" aria-hidden="true">→</span>
       </a>
     </section>
 
-    <!-- ============ Selected Works：一墙一件 ============ -->
+    <!-- 精选作品 -->
     <section class="section" aria-labelledby="works-h">
       <div class="sec-head">
-        <h3 id="works-h" class="mono-label">精选作品</h3>
+        <h3 id="works-h">精选作品</h3>
         <a class="mono-label" href={href("/design/")}>全部作品 →</a>
       </div>
       {featuredWorks.length === 0 && (
         <p class="empty">案例正在撰写中。<a href={href("/design/")}>查看设计 →</a></p>
       )}
-      {featuredWorks.map((work) => (
-        <a class="work" href={href(`/design/work/${work.id}/`)}>
-          <div class:list={["cover", work.data.coverStyle === "dark" && "dark"]}>
-            {work.data.cover ? (
-              <img class="fill" src={work.data.cover} alt="" loading="lazy" />
-            ) : (
-              <WorkCover kind={work.data.coverStyle} tags={work.data.tags} />
-            )}
-          </div>
-          <div class="label">
-            <h4>{work.data.title}</h4>
-            <div class="mono">
-              <p>{work.data.tags.join(" · ")} · {work.data.year}</p>
-              <p>{work.data.summary}</p>
+      <div class="works">
+        {featuredWorks.map((work) => (
+          <a class="work glass hover" href={href(`/design/work/${work.id}/`)}>
+            <div class:list={["cover", work.data.coverStyle === "dark" && "dark"]}>
+              {work.data.cover ? <img class="fill" src={work.data.cover} alt="" loading="lazy" /> : <WorkCover kind={work.data.coverStyle} tags={work.data.tags} />}
             </div>
-          </div>
-        </a>
-      ))}
-    </section>
-
-    <!-- ============ Craft Lab：接触印样 ============ -->
-    <section class="section" aria-labelledby="lab-h">
-      <div class="sec-head">
-        <h3 id="lab-h" class="mono-label">设计实验室</h3>
-        <a class="mono-label" href={href("/design/lab/")}>进入实验室 →</a>
-      </div>
-      <div class="strip">
-        {previewLabs.map((item, i) => (
-          <a class="cell" href={href(`/design/lab/${item.id}/`)}>
-            <span class="vis"><LabGlyph kind={item.data.kind} index={i} /></span>
-            <span class="mono-label cap">{String(i + 1).padStart(2, "0")} — {item.data.title}</span>
+            <h4>{work.data.title}</h4>
+            <p class="m">{work.data.tags.join(" · ")} · {work.data.year}</p>
+            <p class="d">{work.data.summary}</p>
           </a>
         ))}
-        {Array.from({ length: Math.min(2, Math.max(0, 5 - previewLabs.length)) }).map(() => (
-          <span class="cell is-empty">
-            <span class="vis"><span class="plus">+</span></span>
-            <span class="mono-label cap">下周新增</span>
+      </div>
+    </section>
+
+    <!-- 设计实验室 -->
+    <section class="section" aria-labelledby="lab-h">
+      <div class="sec-head">
+        <h3 id="lab-h">设计实验室</h3>
+        <a class="mono-label" href={href("/design/lab/")}>进入实验室 →</a>
+      </div>
+      <div class="lab">
+        {previewLabs.map((item, i) => (
+          <a class="cell glass-lite hover" href={href(`/design/lab/${item.id}/`)}>
+            <span class="k">{labKind(i)}</span>
+            <span class="g"><LabGlyph kind={item.data.kind} index={i} /></span>
+            <h5>{item.data.title}</h5>
+            <small>{labSub(item.data.kind)}</small>
+          </a>
+        ))}
+        {Array.from({ length: Math.min(2, Math.max(0, 4 - previewLabs.length)) }).map((_, i) => (
+          <span class="cell glass-lite is-empty">
+            <span class="k">即将新增</span>
+            <span class="g"><span class="plus">+</span></span>
+            <h5>下周实验</h5>
+            <small>每周一个 20 分钟</small>
           </span>
         ))}
       </div>
     </section>
 
-    <!-- ============ Notes：三栏展览清单 ============ -->
+    <!-- 笔记 -->
     <section class="section last" aria-labelledby="notes-h">
       <div class="sec-head">
-        <h3 id="notes-h" class="mono-label">笔记</h3>
+        <h3 id="notes-h">笔记</h3>
         <a class="mono-label" href={href("/notes/")}>全部笔记 →</a>
       </div>
       <ol class="check">
@@ -136,180 +134,97 @@ const previewLabs = labs.slice(0, 5);
 </BaseLayout>
 
 <style>
-  /* ---------- Hero ---------- */
-  .hero { padding-block: 140px 120px; }
-  .eyebrow { display: flex; align-items: center; gap: var(--s-4); margin: 0 0 44px; }
-  .eyebrow::before { content: ""; width: 40px; height: 1px; background: var(--ink); }
-  .display { font-size: clamp(52px, 8.4vw, 124px); }
-  .display span { display: block; }
-  .display .indent { margin-left: 0.9em; }
-  .display em { font-style: italic; font-weight: 500; color: var(--accent); }
-  .intro {
+  .hero {
+    padding-block: var(--s-8) var(--s-7);
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s-7);
-    margin-top: 104px;
-    align-items: start;
-  }
-  .lead { margin: 0; font-size: var(--text-md); line-height: 1.7; max-width: var(--measure); }
-  .mono-meta {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    line-height: 2.1;
-    letter-spacing: 0.04em;
-    color: var(--ink-2);
-  }
-  .mono-meta b { color: var(--ink); font-weight: 500; }
-
-  /* ---------- 两间展厅 ---------- */
-  .rooms { border-top: 1px solid var(--hair-strong); }
-  .room {
-    display: grid;
-    grid-template-columns: 260px 1fr 60px;
-    gap: var(--s-7);
+    grid-template-columns: 1.25fr 0.85fr;
+    gap: var(--s-8);
     align-items: center;
-    padding-block: 100px;
-    border-bottom: 1px solid var(--hair);
   }
-  .room .n {
-    font-family: var(--font-serif);
-    font-weight: 300;
-    font-size: 180px;
-    line-height: 0.8;
-    letter-spacing: -0.05em;
-    color: var(--ghost);
-    transition: color 0.4s var(--ease-out);
-  }
-  .room h2 {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: var(--text-2xl);
-    letter-spacing: -0.02em;
-    line-height: 1;
-    margin: 0;
-    transition: color 0.3s var(--ease-out);
-  }
-  .room h2 small {
-    display: block;
-    font-family: var(--font-sans);
-    font-weight: 400;
-    font-size: var(--text-base);
-    letter-spacing: 0.02em;
-    color: var(--ink-3);
-    margin-top: 18px;
-  }
-  .room p { margin: 28px 0 0; color: var(--ink-2); max-width: 52ch; }
-  .room .arrow {
-    justify-self: end;
-    font-family: var(--font-serif);
-    font-weight: 300;
-    font-size: 40px;
-    color: var(--ink-3);
-    transition: transform 0.3s var(--ease-out), color 0.3s var(--ease-out);
-  }
-  .room:hover .n { color: var(--accent); }
-  .room:hover h2 { color: var(--accent); }
-  .room:hover .arrow { transform: translateX(12px); color: var(--ink); }
+  .eyebrow { display: flex; align-items: center; gap: 14px; margin: 0 0 var(--s-5); }
+  .eyebrow::before { content: ""; width: 32px; height: 1px; background: var(--ink-3); }
+  .display { font-size: clamp(40px, 5.2vw, 72px); }
+  .lead { margin: var(--s-5) 0 0; font-size: 19px; line-height: 1.7; color: var(--ink-2); max-width: var(--measure); font-weight: 300; }
+  .idcard { padding: var(--s-6); }
+  .idcard dl { margin: 0; display: flex; flex-direction: column; gap: var(--s-4); }
+  .idcard dl > div { display: grid; grid-template-columns: 72px 1fr; gap: var(--s-3); align-items: baseline; padding-bottom: var(--s-3); border-bottom: 1px solid var(--hair); }
+  .idcard dl > div:last-child { border: 0; padding-bottom: 0; }
+  .idcard dt { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.08em; color: var(--ink-3); }
+  .idcard dd { margin: 0; font-size: 15px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { font-family: var(--font-mono); font-size: var(--text-xs); padding: 5px 12px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.55); border: 1px solid var(--hair); }
 
-  /* ---------- 区块公共 ---------- */
-  .section { padding-block: 120px; border-bottom: 1px solid var(--hair); }
-  .section.last { border-bottom: 0; }
-  .sec-head { display: flex; justify-content: space-between; margin-bottom: 56px; }
-  .sec-head a { transition: color var(--dur) var(--ease-out); }
+  /* 两间展厅 */
+  .rooms { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+  .room { padding: var(--s-6) var(--s-6) var(--s-5); display: flex; flex-direction: column; min-height: 260px; position: relative; overflow: hidden; }
+  .room .orb { position: absolute; right: -40px; top: -40px; width: 200px; height: 200px; border-radius: 50%; pointer-events: none; }
+  .orb-a { background: radial-gradient(circle at 30% 30%, var(--accent-soft), transparent 65%); }
+  .orb-b { background: radial-gradient(circle at 30% 30%, rgba(111, 214, 242, 0.3), transparent 65%); }
+  .room h2 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; margin: var(--s-3) 0 var(--s-2); }
+  .room h2 small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-3); margin-top: 6px; letter-spacing: 0; }
+  .room p { margin: 0; color: var(--ink-2); font-size: 15px; max-width: 40ch; }
+  .room .go {
+    margin-top: auto; align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255, 255, 255, 0.6); border: 1px solid var(--hair); font-size: 18px;
+    transition: transform var(--dur-slow) var(--ease-out), background var(--dur), color var(--dur);
+  }
+  .room:hover .go { transform: translateX(6px); background: var(--ink); color: #fff; }
+
+  /* 区块 */
+  .section { padding-block: var(--s-8) 0; }
+  .section.last { padding-bottom: var(--s-8); }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s-5); }
+  .sec-head h3 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+  .sec-head a { transition: color var(--dur); }
   .sec-head a:hover { color: var(--accent); }
   .empty { color: var(--ink-3); margin: 0; }
   .empty a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 
-  /* ---------- 作品：一墙一件 ---------- */
-  .work { display: block; }
-  .work + .work { margin-top: 120px; }
-  .cover {
-    aspect-ratio: 21 / 9;
-    background: var(--wall);
-    overflow: hidden;
-    position: relative;
-  }
+  /* 作品 */
+  .works { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--s-5); }
+  .work { padding: var(--s-3); display: flex; flex-direction: column; }
+  .cover { aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: hidden; position: relative; background: var(--wall); }
   .cover.dark { background: var(--dark); }
-  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
-  .work:hover .cover img { transform: scale(1.02); }
-  .label {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s-7);
-    margin-top: 28px;
-    align-items: start;
-  }
-  .label h4 { font-family: var(--font-serif); font-weight: 500; font-size: var(--text-lg); margin: 0; letter-spacing: -0.01em; }
-  .label .mono { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.9; letter-spacing: 0.04em; color: var(--ink-3); }
-  .label .mono p { margin: 0; }
-  .label .mono p + p { margin-top: 6px; color: var(--ink-2); font-family: var(--font-sans); font-size: var(--text-sm); letter-spacing: 0; max-width: 60ch; }
+  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease-out); }
+  .work:hover .cover img { transform: scale(1.03); }
+  .work h4 { font-size: 20px; font-weight: 600; margin: var(--s-4) var(--s-2) 4px; letter-spacing: -0.01em; }
+  .work .m { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-3); margin: 0 var(--s-2); }
+  .work .d { margin: 8px var(--s-2) var(--s-2); font-size: 14px; color: var(--ink-2); }
 
-  /* ---------- Lab 接触印样 ---------- */
-  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-4); }
-  .cell { display: flex; flex-direction: column; gap: 14px; }
-  .cell .vis {
-    aspect-ratio: 1;
-    border: 1px solid var(--hair);
-    display: grid;
-    place-items: center;
-    background: var(--paper);
-    transition: border-color 0.3s var(--ease-out);
-  }
-  .cell:hover .vis { border-color: var(--ink); }
-  .cell.is-empty .vis { border-style: dashed; }
-  .cell .cap { font-size: var(--text-2xs); letter-spacing: 0.06em; text-transform: none; }
+  /* 实验卡 */
+  .lab { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-4); }
+  .cell { padding: var(--s-4); min-height: 200px; display: flex; flex-direction: column; gap: var(--s-3); }
+  .cell .k { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--accent); }
+  .cell .g { margin: auto 0; }
+  .cell .plus { font-size: 36px; font-weight: 300; color: var(--ink-3); }
+  .cell h5 { margin: 0; font-size: 15px; font-weight: 600; }
+  .cell small { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+  .cell.is-empty { border-style: dashed; border-color: var(--hair-strong); }
 
-  /* ---------- Notes 展览清单 ---------- */
+  /* 笔记 */
   .check {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    column-gap: var(--s-7);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--ink-2);
+    display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--s-6);
+    margin: 0; padding: 0; list-style: none;
+    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-2);
   }
-  .check li {
-    display: grid;
-    grid-template-columns: 28px 1fr auto;
-    gap: 10px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--hair);
-  }
-  .check li a { transition: color var(--dur) var(--ease-out); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .check li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
+  .check li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color var(--dur); }
   .check li:hover a { color: var(--accent); }
   .check .i, .check .c { color: var(--ink-3); }
 
-  /* ---------- 响应式 ---------- */
   @media (max-width: 960px) {
-    .hero { padding-block: 90px 80px; }
-    .intro, .label { grid-template-columns: 1fr; gap: var(--s-5); }
-    .intro { margin-top: var(--s-8); }
-    .room { grid-template-columns: 120px 1fr; gap: var(--s-5); padding-block: 72px; }
-    .room .n { font-size: 96px; }
-    .room .arrow { display: none; }
-    .strip { grid-template-columns: repeat(3, 1fr); }
+    .hero, .works, .rooms { grid-template-columns: 1fr; gap: var(--s-5); }
+    .lab { grid-template-columns: 1fr 1fr; }
     .check { grid-template-columns: 1fr 1fr; }
-    .section { padding-block: 80px; }
-    .work + .work { margin-top: 80px; }
+    .hero { padding-block: var(--s-7) var(--s-6); }
+    /* 身份卡：移动端改为单列堆叠，标签在上、内容在下 */
+    .idcard { padding: var(--s-5); }
+    .idcard dl > div { grid-template-columns: 1fr; gap: 6px; }
+    .chips span { white-space: nowrap; }
+    .display { font-size: clamp(36px, 10vw, 56px); }
   }
   @media (max-width: 640px) {
-    .strip, .check { grid-template-columns: 1fr; }
-    .cover { aspect-ratio: 16 / 10; }
-    .hero { padding-block: 64px 56px; }
-    .display { font-size: clamp(40px, 11vw, 56px); }
-    .display .indent { margin-left: 0.4em; }
-    .eyebrow { margin-bottom: 28px; font-size: var(--text-2xs); letter-spacing: 0.1em; }
-    .room { grid-template-columns: 1fr; gap: var(--s-3); padding-block: 48px; }
-    .room .n { font-size: 72px; line-height: 1; }
-    .room h2 { font-size: 36px; }
-    .room p { margin-top: 16px; }
-    .work + .work { margin-top: 56px; }
-    .cell.is-empty .vis { aspect-ratio: auto; min-height: 0; padding: 10px; }
-    .cell.is-empty .vis .plus { font-size: 28px; }
-    .cell.is-empty { flex-direction: row; align-items: center; gap: 10px; }
+    .lab, .check { grid-template-columns: 1fr; }
+    .room { min-height: 0; }
   }
 </style>

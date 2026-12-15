@@ -26,7 +26,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
     <section class="wall">
       {labs.map((item, i) => (
-        <a class="cell" href={href(`/design/lab/${item.id}/`)}>
+        <a class="cell glass-lite hover" href={href(`/design/lab/${item.id}/`)}>
           <span class="vis"><LabGlyph kind={item.data.kind} index={i} /></span>
           <span class="cap">
             <span class="mono-label">第 {item.data.week} 周 · {labKindLabel(item.data.kind)} · {fmt(item.data.date)}</span>
@@ -40,20 +40,19 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
 </BaseLayout>
 
 <style>
-  .head { padding-block: 120px 72px; border-bottom: 1px solid var(--hair-strong); }
+  .head { padding-block: 120px 72px; border-bottom: 0; }
   .head .display { font-size: clamp(44px, 6vw, 88px); margin-top: var(--s-5); }
   .lede { margin: var(--s-5) 0 0; color: var(--ink-2); max-width: 56ch; }
   .empty { padding-block: var(--s-8); color: var(--ink-3); }
   .empty a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-  .wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-6) var(--s-5); padding-block: var(--s-8); }
-  .cell { display: flex; flex-direction: column; gap: 14px; }
-  .cell .vis { aspect-ratio: 1; border: 1px solid var(--hair); display: grid; place-items: center; transition: border-color 0.3s var(--ease-out); }
-  .cell:hover .vis { border-color: var(--ink); }
+  .wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5); padding-block: var(--s-7); }
+  .cell { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); }
+  .cell .vis { aspect-ratio: 1; display: grid; place-items: center; }
   .cap { display: flex; flex-direction: column; gap: 6px; }
   .cap .t { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 500; }
   .cap .s { font-size: var(--text-sm); color: var(--ink-2); line-height: 1.6; }
   @media (max-width: 960px) {
-    .head { padding-block: 72px 48px; }
+    .head { padding-block: var(--s-7) var(--s-5); }
     .wall { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 640px) { .wall { grid-template-columns: 1fr; } }

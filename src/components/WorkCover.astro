@@ -9,8 +9,8 @@ interface Props {
   tags?: string[];
 }
 const { kind = "light", tags = [] } = Astro.props;
-const lightTokens = ["#f7f4ee", "#e9e2d6", "#cfc5b4", "#8c8378", "#3e3a35", "#1c1a17", "#f1d9d2", "#e5a37a", "#d9744f", "#c8452c", "#2f5d62", "#8fb1b0"];
-const darkTokens = ["#0f0e0d", "#1a1917", "#262421", "#3a3733", "#5a544c", "#8c8378", "#1f3b3e", "#2f5d62", "#4f8a86", "#8fb1b0", "#d9744f", "#c8452c"];
+const lightTokens = ["#f7f8fa", "#e6e8eb", "#c5c9d0", "#8a919d", "#4b5260", "#141720", "#eff4ff", "#dbe7fe", "#a9c7fd", "#3b82f6", "#64748b", "#334155"];
+const darkTokens = ["#101216", "#15171b", "#1f2227", "#333841", "#5a616c", "#aab0bb", "#1e293b", "#27364c", "#3b5573", "#7ab8f5", "#94a3b8", "#cbd5e1"];
 const tokens = kind === "dark" ? darkTokens : lightTokens;
 ---
 
@@ -48,7 +48,7 @@ const tokens = kind === "dark" ? darkTokens : lightTokens;
     font-size: 11px;
   }
   .row { display: flex; align-items: center; gap: 14px; }
-  .k { color: var(--dark-muted); letter-spacing: 0.12em; text-transform: uppercase; width: 48px; }
+  .k { color: var(--dark-muted); letter-spacing: 0.08em; width: 48px; }
   .chips { display: flex; gap: 6px; }
   .chip {
     height: 22px; padding: 0 10px; border-radius: 999px;
@@ -61,6 +61,7 @@ const tokens = kind === "dark" ? darkTokens : lightTokens;
   .bars { display: grid; gap: 6px; }
   .bars i { display: block; height: 5px; border-radius: 3px; background: var(--dark-line); }
   .bars i:first-child { background: var(--accent); }
+  .bars i { background: rgba(255,255,255,.14); }
   @media (max-width: 640px) {
     .panel { width: 88%; padding: 16px; gap: 12px; font-size: 10px; }
     .row { flex-wrap: nowrap; gap: 8px; overflow: hidden; }

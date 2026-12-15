@@ -29,7 +29,7 @@ const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, 
       </div>
       {works.length === 0 && <p class="empty">第一个案例正在撰写中。</p>}
       {works.map((work) => (
-        <a class="work" href={href(`/design/work/${work.id}/`)}>
+        <a class="work glass hover" href={href(`/design/work/${work.id}/`)}>
           <div class:list={["cover", work.data.coverStyle === "dark" && "dark"]}>
             {work.data.cover ? <img class="fill" src={work.data.cover} alt="" loading="lazy" /> : <WorkCover kind={work.data.coverStyle} tags={work.data.tags} />}
           </div>
@@ -52,7 +52,7 @@ const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, 
       </div>
       <div class="strip">
         {labs.map((item, i) => (
-          <a class="cell" href={href(`/design/lab/${item.id}/`)}>
+          <a class="cell glass-lite hover" href={href(`/design/lab/${item.id}/`)}>
             <span class="vis"><LabGlyph kind={item.data.kind} index={i} /></span>
             <span class="cap">
               <span class="mono-label">第 {item.data.week} 周 · {labKindLabel(item.data.kind)}</span>
@@ -67,7 +67,7 @@ const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, 
 </BaseLayout>
 
 <style>
-  .head { padding-block: 120px 72px; border-bottom: 1px solid var(--hair-strong); }
+  .head { padding-block: 120px 72px; border-bottom: 0; }
   .head .display { font-size: clamp(44px, 6vw, 88px); margin-top: var(--s-5); }
   .lede { margin: var(--s-5) 0 0; color: var(--ink-2); max-width: 56ch; }
   .lede b { color: var(--ink); font-weight: 500; }
@@ -78,27 +78,27 @@ const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, 
   .sec-head a:hover { color: var(--accent); }
   .empty { color: var(--ink-3); margin: 0; grid-column: 1 / -1; }
 
-  .work { display: block; }
-  .work + .work { margin-top: var(--s-9); }
-  .cover { aspect-ratio: 21 / 9; background: var(--wall); overflow: hidden; position: relative; }
+  .work { display: flex; flex-direction: column; padding: var(--s-3); }
+  .work + .work { margin-top: var(--s-5); }
+  .cover { aspect-ratio: 21 / 9; background: var(--wall); overflow: hidden; position: relative; border-radius: var(--r-md); }
   .cover.dark { background: var(--dark); }
   .cover :global(.cover-art) { position: absolute; inset: 0; }
-  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .label { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-7); margin-top: 28px; align-items: start; }
-  .label h3 { font-family: var(--font-serif); font-weight: 500; font-size: var(--text-lg); margin: 0; letter-spacing: -0.01em; }
+  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
+  .work:hover .cover img { transform: scale(1.03); }
+  .label { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6); margin-top: var(--s-4); padding: 0 var(--s-2) var(--s-2); align-items: start; }
+  .label h3 { font-family: var(--font-sans); font-weight: 500; font-size: var(--text-lg); margin: 0; letter-spacing: -0.01em; }
   .label .mono { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.9; letter-spacing: 0.04em; color: var(--ink-3); }
   .label .mono p { margin: 0; }
   .label .mono p + p { margin-top: 6px; color: var(--ink-2); font-family: var(--font-sans); font-size: var(--text-sm); letter-spacing: 0; max-width: 60ch; }
 
-  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-5); }
-  .cell { display: flex; flex-direction: column; gap: 14px; }
-  .cell .vis { aspect-ratio: 1; border: 1px solid var(--hair); display: grid; place-items: center; transition: border-color 0.3s var(--ease-out); }
-  .cell:hover .vis { border-color: var(--ink); }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-4); }
+  .cell { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); min-height: 200px; }
+  .cell .vis { aspect-ratio: 1; display: grid; place-items: center; margin: auto 0; }
   .cap { display: flex; flex-direction: column; gap: 6px; }
-  .cap .t { font-family: var(--font-serif); font-size: var(--text-md); font-weight: 500; }
+  .cap .t { font-family: var(--font-sans); font-size: var(--text-md); font-weight: 500; }
 
   @media (max-width: 960px) {
-    .head { padding-block: 72px 48px; }
+    .head { padding-block: var(--s-7) var(--s-5); }
     .label { grid-template-columns: 1fr; gap: var(--s-4); }
     .strip { grid-template-columns: repeat(2, 1fr); }
   }

@@ -1,15 +1,13 @@
 ---
 /**
- * SiteHeader — 顶部导航：左侧衬线签名 + 右侧等宽小字链接
- * 移动端：链接字号不变、间距收紧；保持一行。
+ * SiteHeader — 方案 D：左侧签名 + 右侧 iOS 分段控件（segmented control）
+ * 导航壳不套玻璃，让页面顶部真正“透气”；分段控件本身是轻玻璃。
  */
 interface NavItem {
   href: string;
   label: string;
   key: "index" | "design" | "notes" | "about";
 }
-import { href } from "../lib/href";
-
 interface Props {
   active?: "index" | "design" | "notes" | "about";
   nav: NavItem[];
@@ -19,72 +17,88 @@ const { active, nav } = Astro.props;
 
 <header class="site-header">
   <div class="wrap bar">
-    <a class="sig" href={href("/")} aria-label="返回首页">
+    <a class="brand" href={nav[0].href} aria-label="返回首页">
       <span class="name">Zhou Yongqiang</span>
       <span class="role">设计工程师</span>
     </a>
-    <nav aria-label="主导航">
-      <ul>
+    <div class="right">
+      <nav class="seg" aria-label="主导航">
         {nav.map((item) => (
-          <li>
-            <a href={item.href} aria-current={active === item.key ? "page" : undefined}>{item.label}</a>
-          </li>
+          <a href={item.href} aria-current={active === item.key ? "page" : undefined}>{item.label}</a>
         ))}
-      </ul>
+      </nav>
       <a class="ext" href="https://github.com/ShallowDr1Am" target="_blank" rel="me noopener">GitHub</a>
-    </nav>
+    </div>
   </div>
 </header>
 
 <style>
   .site-header {
-    border-bottom: 1px solid var(--hair);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding-block: 18px;
+    /* 初始无壳；滚动后由 global 里的 .is-scrolled 加一层薄玻璃 */
+    transition: background var(--dur), box-shadow var(--dur), backdrop-filter var(--dur);
   }
-  .bar {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-6);
-    padding-block: 26px;
+  .site-header.is-scrolled {
+    background: rgba(255, 255, 255, 0.35);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 30px -20px rgba(30, 50, 90, 0.25);
   }
-  .sig { display: inline-flex; align-items: baseline; gap: var(--s-2); }
-  .sig .name {
-    font-family: var(--font-serif);
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: nowrap; }
+  .brand { display: inline-flex; align-items: baseline; gap: 10px; }
+  .brand .name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+  .brand .role { font-size: var(--text-sm); color: var(--ink-3); font-weight: 400; }
+  .right { display: flex; align-items: center; gap: var(--s-4); }
+
+  /* iOS 分段控件 */
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 10px -6px rgba(30, 50, 90, 0.25);
+  }
+  .seg a {
+    white-space: nowrap;
+    padding: 6px 14px;
+    border-radius: 7px;
+    font-size: 13.5px;
     font-weight: 500;
-    font-size: 18px;
-    letter-spacing: -0.01em;
+    color: var(--ink-2);
+    transition: color var(--dur), background var(--dur), box-shadow var(--dur);
   }
-  .sig .role {
-    font-family: var(--font-mono);
-    font-size: var(--text-2xs);
-    letter-spacing: 0.08em;
-    color: var(--accent);
-  }
-  nav { display: flex; align-items: baseline; gap: var(--s-7); }
-  ul { display: flex; gap: 36px; margin: 0; padding: 0; list-style: none; }
-  ul a, .ext {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.1em;
-    color: var(--ink-3);
-    transition: color var(--dur) var(--ease-out);
-    padding-bottom: 2px;
-    border-bottom: 1px solid transparent;
-  }
-  ul a:hover, .ext:hover { color: var(--ink); }
-  ul a[aria-current="page"] {
+  .seg a:hover { color: var(--ink); }
+  .seg a[aria-current="page"] {
+    background: #fff;
     color: var(--ink);
-    border-bottom-color: var(--ink);
+    box-shadow: 0 1px 4px -1px rgba(20, 23, 32, 0.2), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
   }
-  .ext:hover { color: var(--accent); }
+  .ext { font-size: 13.5px; color: var(--ink-3); transition: color var(--dur); }
+  .ext:hover { color: var(--ink); }
 
   @media (max-width: 720px) {
-    .bar { padding-block: 18px; gap: var(--s-3); }
-    .sig .name { font-size: 15px; white-space: nowrap; }
-    .sig .role { display: none; }
-    nav { gap: var(--s-3); }
-    ul { gap: 14px; }
-    ul a, .ext { font-size: var(--text-2xs); letter-spacing: 0.1em; }
+    .site-header { padding-block: 12px; }
+    .brand .name { font-size: 14px; }
+    .brand .role { display: none; }
     .ext { display: none; }
+    .right { gap: 0; }
+    .seg a { padding: 6px 9px; font-size: 12.5px; }
+  }
+  @media (max-width: 380px) {
+    .brand { display: none; } /* 极窄屏只留分段控件 */
   }
 </style>
+
+<script>
+  // 滚动后给导航加一层薄玻璃，避免与内容混在一起（visionOS 菜单栏行为）
+  const header = document.querySelector(".site-header");
+  const onScroll = () => header?.classList.toggle("is-scrolled", window.scrollY > 24);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+</script>
