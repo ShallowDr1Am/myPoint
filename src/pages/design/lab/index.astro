@@ -36,7 +36,7 @@ for (const l of labs) { const arr = byWeek.get(l.data.week) ?? []; arr.push(l); 
         <div class="wall">
           {items.map((item, i) => (
             <a class="cell glass-lite hover" href={href(`/design/lab/${item.id}/`)}>
-              <span class="vis"><LabGlyph kind={item.data.kind} index={i} /></span>
+              <span class="vis"><LabGlyph kind={item.id.includes("whitespace") ? "spacing" : item.data.kind} index={i} /></span>
               <span class="cap">
                 <span class="mono-label">{labKindLabel(item.data.kind)} · {fmt(item.data.date)}</span>
                 <span class="t">{item.data.title}</span>

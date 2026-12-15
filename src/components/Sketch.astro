@@ -1,0 +1,59 @@
+---
+/**
+ * Sketch — 渲染 src/lib/sketch.ts 在构建期生成的手绘 SVG path（静态，0 JS）
+ * 用法：<Sketch paths={glyphColor()} viewBox="0 0 120 72" width={120} height={72} />
+ * 不传 width/height 则 width:100% 自适应父级（需父级有宽度）。
+ */
+export interface SvgPath { d: string; stroke: string; strokeWidth: number; fill: string; }
+interface Props {
+  paths: SvgPath[];
+  viewBox?: string;
+  class?: string;
+  /** 给每条 path 加 class，配合 hover 画出动效 */
+  pathClass?: string;
+  label?: string;
+  width?: number;
+  height?: number;
+  style?: string;
+}
+const { paths, viewBox = "0 0 120 72", class: className, pathClass, label, width, height, style } = Astro.props;
+const vb = viewBox.split(" ").map(Number);
+const sizeStyle = [
+  width ? `width:${width}px` : "width:100%",
+  height ? `height:${height}px` : "height:auto",
+  `aspect-ratio:${vb[2]}/${vb[3]}`,
+  style ?? "",
+].filter(Boolean).join(";");
+---
+
+<svg
+  class:list={["sketch", className]}
+  viewBox={viewBox}
+  style={sizeStyle}
+  role={label ? "img" : "presentation"}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+>
+  {paths.map((p) => (
+    <path
+      d={p.d}
+      stroke={p.stroke}
+      stroke-width={p.strokeWidth}
+      fill={p.fill && p.fill !== "none" ? p.fill : "none"}
+      pathLength="1"
+      class={pathClass}
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  ))}
+</svg>
+
+<style>
+  .sketch { overflow: visible; display: block; flex: none; }
+  /* 一笔画出：默认就完整显示；hover 时重新画一遍（animation 重启） */
+  .sketch path.draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  :global(.hover:hover) .sketch path.draw,
+  .sketch:hover path.draw { animation: sketch-redraw .6s cubic-bezier(.2,.9,.25,1) both; }
+  @keyframes sketch-redraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .sketch path.draw { animation: none !important; } }
+</style>

@@ -3,6 +3,8 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WorkCover from "../components/WorkCover.astro";
 import LabGlyph from "../components/LabGlyph.astro";
+import Sketch from "../components/Sketch.astro";
+import { arrow, cornerArc } from "../lib/sketch";
 import { noteIdToSlug, noteTitle, categoryOf, fileStemOf, noteCategoryLabel } from "../lib/notes";
 import { href } from "../lib/href";
 
@@ -52,17 +54,19 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
     <section class="rooms rise" aria-label="站点入口">
       <a class="room glass hover" href={href("/design/")}>
         <span class="orb orb-a" aria-hidden="true"></span>
+        <Sketch paths={cornerArc(81)} viewBox="0 0 100 100" width={110} height={110} class="corner" />
         <span class="mono-label">01 · 设计</span>
         <h2>设计与作品<small>精选案例 · 设计实验室</small></h2>
         <p>精选案例、设计系统实践，以及每周更新的设计小实验。</p>
-        <span class="go" aria-hidden="true">→</span>
+        <Sketch paths={arrow(61)} viewBox="0 0 64 44" width={64} height={44} class="go" pathClass="draw" />
       </a>
       <a class="room glass hover" href={href("/notes/")}>
         <span class="orb orb-b" aria-hidden="true"></span>
+        <Sketch paths={cornerArc(82)} viewBox="0 0 100 100" width={110} height={110} class="corner" />
         <span class="mono-label">02 · 笔记</span>
         <h2>笔记与文档<small>前端知识库</small></h2>
         <p>CSS、浏览器、基础设施、Agent——从 Obsidian 同步而来的 {noteTotal} 篇笔记。</p>
-        <span class="go" aria-hidden="true">→</span>
+        <Sketch paths={arrow(62)} viewBox="0 0 64 44" width={64} height={44} class="go" pathClass="draw" />
       </a>
     </section>
 
@@ -99,7 +103,7 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
         {previewLabs.map((item, i) => (
           <a class="cell glass-lite hover" href={href(`/design/lab/${item.id}/`)}>
             <span class="k">{labKind(item.data.week, i)}</span>
-            <span class="g"><LabGlyph kind={item.data.kind} index={i} /></span>
+            <span class="g"><LabGlyph kind={item.id.includes("whitespace") ? "spacing" : item.data.kind} index={i} /></span>
             <h5>{item.data.title}</h5>
             <small>{labSub(item.data.kind)}</small>
           </a>
@@ -107,7 +111,7 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
         {Array.from({ length: Math.min(2, Math.max(0, 6 - previewLabs.length)) }).map((_, i) => (
           <span class="cell glass-lite is-empty">
             <span class="k">即将新增</span>
-            <span class="g"><span class="plus">+</span></span>
+            <span class="g"><LabGlyph kind="empty" /></span>
             <h5>下周实验</h5>
             <small>每周一个 20 分钟</small>
           </span>
@@ -164,12 +168,9 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
   .room h2 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; margin: var(--s-3) 0 var(--s-2); }
   .room h2 small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-3); margin-top: 6px; letter-spacing: 0; }
   .room p { margin: 0; color: var(--ink-2); font-size: 15px; max-width: 40ch; }
-  .room .go {
-    margin-top: auto; align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-    background: rgba(255, 255, 255, 0.6); border: 1px solid var(--hair); font-size: 18px;
-    transition: transform var(--dur-slow) var(--ease-out), background var(--dur), color var(--dur);
-  }
-  .room:hover .go { transform: translateX(6px); background: var(--ink); color: #fff; }
+  .room .go { margin-top: auto; align-self: flex-end; transition: transform var(--dur-slow) var(--ease-out); }
+  .room:hover .go { transform: translateX(6px); }
+  .room .corner { position: absolute; right: 10px; top: 4px; opacity: .5; pointer-events: none; }
 
   /* 区块 */
   .section { padding-block: var(--s-8) 0; }
@@ -197,8 +198,7 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
   .lab { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-4); }
   .cell { padding: var(--s-4); min-height: 200px; display: flex; flex-direction: column; gap: var(--s-3); }
   .cell .k { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--accent); }
-  .cell .g { margin: auto 0; }
-  .cell .plus { font-size: 36px; font-weight: 300; color: var(--ink-3); }
+  .cell .g { margin: auto 0; height: 72px; width: 100%; }
   .cell h5 { margin: 0; font-size: 15px; font-weight: 600; }
   .cell small { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
   .cell.is-empty { border-style: dashed; border-color: var(--hair-strong); }

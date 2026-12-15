@@ -53,7 +53,7 @@ const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, 
       <div class="strip">
         {labs.map((item, i) => (
           <a class="cell glass-lite hover" href={href(`/design/lab/${item.id}/`)}>
-            <span class="vis"><LabGlyph kind={item.data.kind} index={i} /></span>
+            <span class="vis"><LabGlyph kind={item.id.includes("whitespace") ? "spacing" : item.data.kind} index={i} /></span>
             <span class="cap">
               <span class="mono-label">第 {item.data.week} 周 · {labKindLabel(item.data.kind)}</span>
               <span class="t">{item.data.title}</span>
