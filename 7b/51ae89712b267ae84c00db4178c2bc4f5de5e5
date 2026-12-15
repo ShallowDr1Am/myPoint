@@ -1,0 +1,21 @@
+src/components/SiteHeader.astro
+  s_a991a0ca09979c::t_45d5b3e2c8140d 45
+src/pages/index.astro
+  s_a991a0ca09979c::t_6a1038ac4afbbe 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612110018.113",
+  "base_commit_sha": "7b51ae89712b267ae84c00db4178c2bc4f5de5e5",
+  "prompts": {},
+  "sessions": {
+    "s_a991a0ca09979c": {
+      "agent_id": {
+        "tool": "deepseek-harness",
+        "id": "session-3bb8989d-46a3-4066-b070-9d6a655a7ea3",
+        "model": "glm-5.4-nexus"
+      },
+      "human_author": "ShallowDr1Am <邮箱[1].个人.邮箱>"
+    }
+  }
+}
