@@ -41,14 +41,24 @@ export function remarkWikilinks(options = {}) {
       const value = node.value;
       if (!value || !value.includes("[[")) return;
 
-      const parts = value.split(/(\[\[[^\]]+\]\])/g).filter(Boolean);
+      // 跳过 ![[...]]（嵌入）：它们归 remark-obsidian-assets 处理。
+      // 做法：把嵌入替换成同长度的占位符再切分，最后按顺序还原。
+      const embeds = value.match(/!\[\[[^\]]+\]\]/g) ?? [];
+      let k = 0;
+      const masked = value.replace(/!\[\[[^\]]+\]\]/g, () => `\u0000${k++}\u0000`);
+      const parts = masked.split(/(\[\[[^\]]+\]\])/g).filter(Boolean);
       if (!parts.some((p) => /^\[\[[^\]]+\]\]$/.test(p))) return;
+      const restore = (text) => text.replace(/\u0000(\d+)\u0000/g, (_, i) => embeds[Number(i)] ?? "");
 
       const newChildren = parts.map((part) => {
         const m = part.match(/^\[\[([^\]]+)\]\]$/);
-        if (!m) return { type: "text", value: part };
+        if (!m) return { type: "text", value: restore(part) };
         const [target, alias] = m[1].split("|");
         const text = (alias ?? target).trim();
+        // Obsidian 专用的附件链接（交互 HTML 等）在网页上不存在：渲染成不可点的文字，而不是坏链接
+        if (/\.(html?|pdf|canvas|base)$/i.test(target.trim())) {
+          return { type: "text", value: text };
+        }
         const resolved = resolveNote(target, index);
         const slug = toSlug(resolved ?? target);
         return {

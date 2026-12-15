@@ -20,7 +20,7 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   markdown: {
-    remarkPlugins: [[remarkWikilinks, { base: BASE }], [remarkObsidianAssets, { root: "src/content/notes" }]],
+    remarkPlugins: [[remarkObsidianAssets, { root: "src/content/notes" }], [remarkWikilinks, { base: BASE }]],
     shikiConfig: {
       theme: "github-dark",
       wrap: true,

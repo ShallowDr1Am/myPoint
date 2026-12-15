@@ -15,10 +15,13 @@ export const NOTE_EXT = /\.(md|mdx)$/i;
 export const ASSET_EXT = /\.(png|jpe?g|gif|webp|svg|avif|mp4|webm|mov)$/i;
 
 /** 跳过的目录：工具配置、备份、生成产物 */
+// 与 myObsidian 的 sync-to-astro.yml 保持一致。
+// 注意：assets/archify 是笔记真正引用的图表，必须索引；只排除 assets 下的产物子目录。
 const SKIP_DIRS = new Set([
   ".git", ".github", ".obsidian", ".claude", ".archify", ".code-analysis-infra", ".trash",
-  "assets", "scripts", "Users", "node_modules",
+  "scripts", "Users", "node_modules", "astro-repo",
 ]);
+const SKIP_REL = ["assets/labs", "assets/video"];
 
 export function buildVaultIndex(root) {
   const notesByName = new Map();
@@ -31,7 +34,11 @@ export function buildVaultIndex(root) {
       if (name.startsWith(".") || SKIP_DIRS.has(name) || /^\.backup-/.test(name)) continue;
       const full = join(dir, name);
       const st = statSync(full);
-      if (st.isDirectory()) { walk(full); continue; }
+      if (st.isDirectory()) {
+        const relDir = toPosix(relative(root, full));
+        if (!SKIP_REL.includes(relDir)) walk(full);
+        continue;
+      }
       const rel = toPosix(relative(root, full));
       allPaths.add(rel);
       if (NOTE_EXT.test(name)) {

@@ -47,7 +47,7 @@ export function remarkObsidianAssets(options = {}) {
     visit(tree, "text", (node, idx, parent) => {
       if (!parent || !node.value || !EMBED_RE.test(node.value)) return;
       const parts = node.value.split(/(!\[\[[^\]]+\]\])/g).filter(Boolean);
-      if (parts.length <= 1) return;
+      if (!parts.some((part) => /^!\[\[[^\]]+\]\]$/.test(part))) return;
 
       const out = parts.map((part) => {
         const m = part.match(/^!\[\[([^\]]+)\]\]$/);

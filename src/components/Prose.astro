@@ -124,5 +124,7 @@ const { class: className } = Astro.props;
     }
     .notes-prose .asset-missing::before { content: "附件缺失 · "; color: var(--accent); }
     .notes-prose hr { border: 0; border-top: 1px solid var(--hair); margin: 2.4em 0; }
+    /* Obsidian 里的"👉 交互版：xxx.html"这类行：网页上 HTML 不存在，弱化显示 */
+    .notes-prose p:has(> img) + p { color: var(--ink-3); font-size: var(--text-sm); }
   }
 </style>
