@@ -166,7 +166,7 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
   .room h2 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; margin: var(--s-3) 0 var(--s-2); }
   .room h2 small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-3); margin-top: 6px; letter-spacing: 0; }
   .room p { margin: 0; color: var(--ink-2); font-size: 15px; max-width: 40ch; }
-  .room .go { margin-top: auto; align-self: flex-end; transition: transform var(--dur-slow) var(--ease-out); }
+  .room .go { margin-top: auto; align-self: flex-end; transition: transform var(--dur-move) var(--ease-move); }
   .room:hover .go { transform: translateX(6px); }
 
   /* 区块 */
@@ -175,7 +175,7 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
   .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s-5); }
   .sec-head h3 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
   .sec-head h3 .sub { font-size: 13px; font-weight: 400; color: var(--ink-3); margin-left: 14px; letter-spacing: 0; }
-  .sec-head a { transition: color var(--dur); }
+  .sec-head a { transition: color var(--dur) var(--ease-feedback); }
   .sec-head a:hover { color: var(--accent); }
   .empty { color: var(--ink-3); margin: 0; }
   .empty a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
@@ -185,7 +185,7 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
   .work { padding: var(--s-3); display: flex; flex-direction: column; }
   .cover { aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: hidden; position: relative; background: var(--wall); }
   .cover.dark { background: var(--dark); }
-  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease-out); }
+  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-move) var(--ease-move); }
   .work:hover .cover img { transform: scale(1.03); }
   .work h4 { font-size: 20px; font-weight: 600; margin: var(--s-4) var(--s-2) 4px; letter-spacing: -0.01em; }
   .work .m { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-3); margin: 0 var(--s-2); }
@@ -207,7 +207,7 @@ const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(
     font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-2);
   }
   .check li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
-  .check li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color var(--dur); }
+  .check li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color var(--dur) var(--ease-feedback); }
   .check li:hover a { color: var(--accent); }
   .check .i, .check .c { color: var(--ink-3); }
 

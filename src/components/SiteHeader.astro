@@ -40,7 +40,7 @@ const { active, nav } = Astro.props;
     z-index: 50;
     padding-block: 18px;
     /* 顶部（未滚动）：完全透明，和页面融为一体 */
-    transition: background var(--dur), box-shadow var(--dur), -webkit-backdrop-filter var(--dur), backdrop-filter var(--dur);
+    transition: background var(--dur-move) var(--ease-move), box-shadow var(--dur-move) var(--ease-move), -webkit-backdrop-filter var(--dur-move) var(--ease-move), backdrop-filter var(--dur-move) var(--ease-move);
   }
   /* 滚动后：一层玻璃模糊把内容和导航隔开。注意不是白色叠加——
      用 blur + saturate 让内容"透过去但看不清"，而不是糊成一条灰带 */
@@ -66,14 +66,14 @@ const { active, nav } = Astro.props;
     font-weight: 500;
     color: var(--ink-3);
     white-space: nowrap;
-    transition: color var(--dur), background var(--dur);
+    transition: color var(--dur) var(--ease-feedback), background var(--dur) var(--ease-feedback);
   }
   .links a:hover { color: var(--ink); background: rgba(20, 23, 32, 0.03); }
   .links a[aria-current="page"] {
     color: var(--ink);
     background: rgba(20, 23, 32, 0.06);
   }
-  .ext { font-size: 13.5px; color: var(--ink-3); transition: color var(--dur); }
+  .ext { font-size: 13.5px; color: var(--ink-3); transition: color var(--dur) var(--ease-feedback); }
   .ext:hover { color: var(--ink); }
 
   @media (max-width: 720px) {
