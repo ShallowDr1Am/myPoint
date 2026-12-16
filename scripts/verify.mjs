@@ -87,12 +87,31 @@ if (!gal) {
   fail("图廊页不可达");
 } else {
   const body = gal.slice(gal.indexOf("<article"));
-  const imgs = (body.match(/<img /g) || []).length;
+  const srcs = [...body.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1]);
   const missing = (body.match(/class="asset-missing"/g) || []).length;
   const badHtml = (body.match(/href="[^"]*\.html/g) || []).length;
-  imgs >= 10 ? ok(`${imgs} 张图`) : fail(`只有 ${imgs} 张图（应 ≥10）`);
+  srcs.length >= 10 ? ok(`${srcs.length} 张图`) : fail(`只有 ${srcs.length} 张图（应 ≥10）`);
   missing === 0 ? ok("无缺失附件") : fail(`${missing} 个缺失占位`);
   badHtml === 0 ? ok("无坏 .html 链接") : fail(`${badHtml} 个坏 .html 链接`);
+
+  // 真实加载：标签在 ≠ 资源能拿到。逐张 HEAD（线上）/ 读文件（本地）。
+  if (!isLocal) {
+    let broken = 0;
+    for (const src of srcs) {
+      try {
+        const r = await fetch(new URL(src, base), { method: "HEAD" });
+        if (!r.ok) { broken++; fail(`图加载失败 ${r.status} ${src.slice(-36)}`); }
+      } catch { broken++; fail(`图请求异常 ${src.slice(-36)}`); }
+    }
+    broken === 0 && ok(`${srcs.length} 张图全部可加载（HEAD 200）`);
+  } else {
+    let broken = 0;
+    for (const src of srcs) {
+      const f = join("dist", src.replace(/^\//, "").replace(/^myPoint\//, ""));
+      if (!existsSync(f)) { broken++; fail(`dist 里没有 ${src.slice(-36)}`); }
+    }
+    broken === 0 && ok(`${srcs.length} 张图在 dist/ 里都存在`);
+  }
 }
 
 console.log(failures ? `\n✗ ${failures} 项失败\n` : "\n✓ 全部通过\n");
