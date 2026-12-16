@@ -15,7 +15,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "test": "node --experimental-strip-types --test src/lib/*.test.mjs"
+    "test": "node --experimental-strip-types --test src/lib/*.test.mjs",
+    "verify": "node scripts/verify.mjs",
+    "verify:live": "node scripts/verify.mjs https://kkomari.netlify.app"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.4.1",
