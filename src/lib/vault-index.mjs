@@ -21,7 +21,7 @@ const SKIP_DIRS = new Set([
   ".git", ".github", ".obsidian", ".claude", ".archify", ".code-analysis-infra", ".trash",
   "scripts", "Users", "node_modules", "astro-repo",
 ]);
-const SKIP_REL = ["assets/labs", "assets/video"];
+const SKIP_REL = ["assets/video"]; // labs 的预览图是笔记引用的内容，要索引
 
 export function buildVaultIndex(root) {
   const notesByName = new Map();
