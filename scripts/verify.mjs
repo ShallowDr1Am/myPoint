@@ -88,7 +88,7 @@ if (!gal) {
 } else {
   const body = gal.slice(gal.indexOf("<article"));
   const srcs = [...body.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1]);
-  const missing = (body.match(/class="asset-missing"/g) || []).length;
+  const missing = (body.match(/class="asset-missing"/g) || []).length; // asset-note（视频）不算缺失
   const badHtml = (body.match(/href="[^"]*\.html/g) || []).length;
   srcs.length >= 10 ? ok(`${srcs.length} 张图`) : fail(`只有 ${srcs.length} 张图（应 ≥10）`);
   missing === 0 ? ok("无缺失附件") : fail(`${missing} 个缺失占位`);

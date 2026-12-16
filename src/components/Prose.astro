@@ -123,6 +123,13 @@ const { class: className } = Astro.props;
       text-align: center;
     }
     .notes-prose .asset-missing::before { content: "附件缺失 · "; color: var(--accent); }
+    /* 视频：不是缺失，是不进网页 */
+    .notes-prose .asset-note {
+      display: block; margin: 1.2em 0; padding: var(--s-3) var(--s-4);
+      font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink-3);
+      border: 1px dashed var(--hair); border-radius: var(--r-md);
+    }
+    .notes-prose .asset-note::before { content: "▶ "; }
     .notes-prose hr { border: 0; border-top: 1px solid var(--hair); margin: 2.4em 0; }
     /* Obsidian 里的"👉 交互版：xxx.html"这类行：网页上 HTML 不存在，弱化显示 */
     .notes-prose p:has(> img) + p { color: var(--ink-3); font-size: var(--text-sm); }

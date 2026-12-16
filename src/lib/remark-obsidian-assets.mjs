@@ -30,10 +30,16 @@ export function remarkObsidianAssets(options = {}) {
       const rel = noteDir ? relativePosix(noteDir, assetRel) : assetRel;
       return rel || assetRel;
     };
-    const missing = (src, alt) => ({
-      type: "html",
-      value: `<span class="asset-missing" data-src="${escapeAttr(src)}">${escapeHtml(alt || src || "附件缺失")}</span>`,
-    });
+    const missing = (src, alt) => {
+      // 视频（mp4/webm/mov）不同步进网页：Obsidian 内用 html 播放器看。给一句人话，不算"缺失"
+      if (/\.(mp4|webm|mov|m4v)$/i.test(src)) {
+        return { type: "html", value: `<span class="asset-note" data-src="${escapeAttr(src)}">视频 ${escapeHtml(src)} —— 在 Obsidian 内查看</span>` };
+      }
+      return {
+        type: "html",
+        value: `<span class="asset-missing" data-src="${escapeAttr(src)}">${escapeHtml(alt || src || "附件缺失")}</span>`,
+      };
+    };
 
     // ---- b/c：标准 Markdown 图片 ![](src) ----
     visit(tree, "image", (node) => {
