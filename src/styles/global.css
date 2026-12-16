@@ -147,6 +147,23 @@
     border-radius: var(--r-lg);
   }
 
+  /* ---------- 手绘 SVG（rough.js 构建期生成）---------- */
+  .sketch { overflow: visible; display: block; flex: none; }
+  /* 一笔画出：默认完整显示；hover 时重画一遍。
+     每条 path 0.9s，相邻 path 错开 90ms（stagger），ease-out 起笔快收笔慢。 */
+  .sketch path.draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .hover:hover .sketch path.draw,
+  .sketch:hover path.draw { animation: sketch-redraw .9s cubic-bezier(.3,.7,.2,1) both; }
+  .sketch path.draw:nth-child(1) { animation-delay: 0s; }
+  .sketch path.draw:nth-child(2) { animation-delay: 90ms; }
+  .sketch path.draw:nth-child(3) { animation-delay: 180ms; }
+  .sketch path.draw:nth-child(4) { animation-delay: 270ms; }
+  .sketch path.draw:nth-child(5) { animation-delay: 360ms; }
+  .sketch path.draw:nth-child(6) { animation-delay: 450ms; }
+  .sketch path.draw:nth-child(7) { animation-delay: 540ms; }
+  .sketch path.draw:nth-child(8) { animation-delay: 630ms; }
+  @keyframes sketch-redraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
   /* 入场动效 */
   .rise {
     opacity: 0;
@@ -169,4 +186,5 @@
   }
   .rise { opacity: 1; transform: none; }
   .glass.hover:hover, .glass-lite.hover:hover { transform: none; }
+  .sketch path.draw { animation: none !important; }
 }
