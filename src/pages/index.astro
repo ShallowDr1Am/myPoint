@@ -1,24 +1,27 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WorkCover from "../components/WorkCover.astro";
 import LabGlyph from "../components/LabGlyph.astro";
 import Sketch from "../components/Sketch.astro";
 import { arrow } from "../lib/sketch";
-import { noteIdToSlug, noteTitle, categoryOf, fileStemOf, noteCategoryLabel } from "../lib/notes";
+import { noteIdToSlug, noteTitle, categoryOf, fileStemOf, noteCategoryLabel, parseHiddenList, isHidden } from "../lib/notes";
 import { href } from "../lib/href";
 
 const notes = await getCollection("notes");
+const _hiddenMd = await getEntry("notes", "_hidden");
+const HIDDEN = parseHiddenList(_hiddenMd?.body);
 const works = (await getCollection("works")).filter((w) => !w.data.draft).sort((a, b) => a.data.order - b.data.order);
 // 实验按日期正序：学习顺序就是阅读顺序（周一在周五前面）
 const labs = (await getCollection("lab")).filter((l) => !l.data.draft).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
 
 const noteItems = notes
-  .filter((n) => !(!n.id.includes("/") && /^readme$/i.test(fileStemOf(n.id))))
+  .filter((n) => n.id !== "_hidden" && !(!n.id.includes("/") && /^readme$/i.test(fileStemOf(n.id))) && !isHidden(n.id, HIDDEN))
   .map((n) => {
     const title = noteTitle(n.id, n.body);
     return { slug: noteIdToSlug(n.id), title, category: categoryOf(n.id, title) };
   })
+  .filter((it) => it.category !== "hidden")
   .sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title, "zh"));
 
 const featuredWorks = works.slice(0, 2);
@@ -29,23 +32,23 @@ const labSub = (k: string) => KIND_SUB[k] ?? k;
 const noteTotal = notes.filter((n) => !(!n.id.includes("/") && /^readme$/i.test(fileStemOf(n.id)))).length;
 ---
 
-<BaseLayout title="Zhou Yongqiang" active="index">
+<BaseLayout title="Zhou Yongqiang" description="正在成为 AI 时代下的一个接口 · 全干工程师 · React / Spring Boot / LangGraph" active="index">
   <div class="wrap">
     <!-- Hero：左标题 + 右玻璃身份卡 -->
     <section class="hero">
       <div class="rise">
         <p class="mono-label eyebrow">作品集 · 上海 · 2026</p>
-        <h1 class="display rise">用工程的精度，<br />做<span class="accent-grad">有温度</span>的界面。</h1>
+        <h1 class="display rise">我正在成为<br /><span class="accent-grad">AI 时代下的一个接口</span>。</h1>
         <p class="lead">
-          高级前端。在 React 与 Monorepo 之间搭系统，在 Ant Design 的 token 里找秩序；
-          现在把业余时间投入设计——这个站是作品、实验与笔记的归档。
+          正在成为全干工程师。React · Spring Boot · LangGraph——从前端出发，往后端基础设施和 Agent 应用走。
+          这个站是作品、实验与笔记的归档。
         </p>
       </div>
       <aside class="idcard glass rise" aria-label="个人信息">
         <dl>
-          <div><dt>专注</dt><dd>设计系统 / 前端架构 / 视觉工艺</dd></div>
-          <div><dt>近况</dt><dd>6 周设计学习计划 · 第 1 / 6 周</dd></div>
-          <div><dt>技术栈</dt><dd class="chips"><span>React</span><span>Monorepo</span><span>Ant Design</span><span>Astro</span></dd></div>
+          <div><dt>专注</dt><dd>前端工程 · 后端基础设施 · Agent 应用</dd></div>
+          <div><dt>近况</dt><dd>在设计学设计，在 Spring AI 学 AI</dd></div>
+          <div><dt>技术栈</dt><dd class="chips"><span>React</span><span>Spring Boot</span><span>LangGraph</span><span>Spring AI</span></dd></div>
         </dl>
       </aside>
     </section>

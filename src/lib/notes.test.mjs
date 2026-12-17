@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  toSlug, wikilinkToSlug, extractTitle, fileNameToTitle, noteTitle, categoryOf,
+  toSlug, wikilinkToSlug, extractTitle, fileNameToTitle, noteTitle, categoryOf, parseHiddenList, isHidden,
   dirOf, fileStemOf, noteIdToSlug, noteCategoryLabel,
 } from "./notes.ts";
 
@@ -59,17 +59,43 @@ test("dirOf: 目录部分", () => {
   assert.equal(dirOf("跨域.md"), "");
 });
 
-test("categoryOf: 一级目录即分类；顶层文件按关键字兜底", () => {
-  assert.equal(categoryOf("infra/03-POJO 与 DAO 层", "POJO"), "infra");
-  assert.equal(categoryOf("agent/skill-design", "Skill 设计"), "agent");
-  assert.equal(categoryOf("css/BFC", "BFC"), "css");
-  assert.equal(categoryOf("跨域", "跨域解决方案"), "browser");
-  assert.equal(categoryOf("文档流", "文档流"), "css");
-  assert.equal(categoryOf("LeetCode 复盘与语法错题本", "LeetCode 复盘"), "note");
+test("categoryOf: 按阅读主题分五类，关键词优先于目录", () => {
+  // 目录直映射
+  assert.equal(categoryOf("infra/03-POJO 与 DAO 层", "POJO"), "backend");
+  assert.equal(categoryOf("agent/LCEL", "LCEL"), "python");
+  assert.equal(categoryOf("css/BFC", "BFC"), "frontend");
+  assert.equal(categoryOf("go/import副作用", "import"), "backend");
+  // 关键词能把 browser/ 里的工具篇捞出来
+  assert.equal(categoryOf("browser/CDP（Chrome DevTools Protocol）", "CDP"), "automation");
+  assert.equal(categoryOf("ideas/Playwright Console", "Playwright"), "automation");
+  // SSE 归前端
+  assert.equal(categoryOf("browser/SSE 流式文本解析", "SSE"), "frontend");
+  // TODO / 面试类默认隐藏
+  assert.equal(categoryOf("后端框架技能树TODO", "技能树"), "hidden");
+  assert.equal(categoryOf("infra/07-技术TODO", "技术TODO"), "hidden");
+  assert.equal(categoryOf("infra/13-Nacos 面试题设计与评分卡", "Nacos"), "hidden");
+  // 兜底
+  assert.equal(categoryOf("LeetCode 复盘与语法错题本", "LeetCode"), "other");
+});
+
+test("隐藏名单：解析与匹配", () => {
+  const md = `# 不展示的\n\n<!-- 注释 -->\n- 后端框架技能树TODO\n- infra/07-技术TODO\n\`小说RAG — 代码阅读清单\`\n`;
+  const h = parseHiddenList(md);
+  assert.deepEqual(h, ["后端框架技能树TODO", "infra/07-技术TODO", "小说RAG — 代码阅读清单"]);
+  // 按路径、按文件名、按 stem 都能匹配
+  assert.ok(isHidden("后端框架技能树TODO.md", h));
+  assert.ok(isHidden("infra/07-技术TODO.md", h));
+  assert.ok(isHidden("agent/小说RAG — 代码阅读清单.md", h));
+  // 不在名单里的不匹配；前缀相似也不误伤
+  assert.ok(!isHidden("infra/08-日志治理.md", h));
+  assert.ok(!isHidden("infra/07-技术TODO-续.md", h));
+  // 空文件 / undefined
+  assert.deepEqual(parseHiddenList(undefined), []);
 });
 
 test("noteIdToSlug 与 noteCategoryLabel", () => {
   assert.equal(noteIdToSlug("infra/01-术语表.md"), "infra/01-术语表");
-  assert.equal(noteCategoryLabel("infra"), "基础设施");
+  assert.equal(noteCategoryLabel("backend"), "后端");
+  assert.equal(noteCategoryLabel("python"), "Python · Agent");
   assert.equal(noteCategoryLabel("unknown-dir"), "unknown-dir");
 });

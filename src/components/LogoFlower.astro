@@ -1,0 +1,43 @@
+---
+/**
+ * LogoFlower — 名字旁边的小花。构建期 rough.js 生成静态 path，勾勒用 CSS。
+ * 动画只在页面打开时播一次（2.2s），然后停住。
+ */
+import { logoFlower } from "../lib/sketch";
+const { groups } = logoFlower();
+const vb = "0 0 120 110"; // 茎到 y=98，留点底边
+---
+
+<svg class="logo-flower" viewBox={vb} aria-hidden="true">
+  {groups.map((g) => (
+    <g class={g.cls} transform={g.transform || undefined}>
+      {g.paths.map((p) => (
+        <path
+          d={p.d}
+          pathLength="1"
+          class={p.kind === "stroke" ? "s" : "f"}
+          stroke={p.kind === "stroke" ? p.stroke : "none"}
+          stroke-width={p.kind === "stroke" ? p.strokeWidth : undefined}
+          fill={p.kind === "fill" ? p.fill : "none"}
+          style={`--d:${p.delay}ms`}
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      ))}
+    </g>
+  ))}
+</svg>
+
+<style is:global>
+  .logo-flower { width: 26px; height: 24px; overflow: visible; display: block; flex: none; }
+  /* 勾勒：描边从无到有 */
+  .logo-flower path.s { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lf-draw 1.4s cubic-bezier(.4, 0, .6, 1) var(--d) forwards; }
+  @keyframes lf-draw { to { stroke-dashoffset: 0; } }
+  /* 填充：描边画到一半时开始淡入 */
+  .logo-flower path.f { opacity: 0; animation: lf-fade .8s ease calc(var(--d) + 700ms) forwards; }
+  @keyframes lf-fade { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-flower path.s { animation: none; stroke-dashoffset: 0; }
+    .logo-flower path.f { animation: none; opacity: 1; }
+  }
+</style>

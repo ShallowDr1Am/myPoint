@@ -1,22 +1,25 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { noteIdToSlug, noteTitle, categoryOf, fileStemOf, noteCategoryLabel, NOTE_CATEGORY_ORDER } from "../../lib/notes";
+import { noteIdToSlug, noteTitle, categoryOf, fileStemOf, noteCategoryLabel, NOTE_CATEGORY_ORDER, parseHiddenList, isHidden } from "../../lib/notes";
 import { href } from "../../lib/href";
 
+const isTemplateResidue = (id: string) => !id.includes("/") && /^(readme|index)$/i.test(fileStemOf(id));
 const notes = await getCollection("notes");
+const _hiddenMd = await getEntry("notes", "_hidden");
+const HIDDEN = parseHiddenList(_hiddenMd?.body);
 
 interface Item { slug: string; title: string; category: string; }
 // 根目录的 readme.md 是 Obsidian 模板残留，不进清单（仍可通过 URL 访问）；
 // 子目录里的 README（如 infra/refactor-lab/README）是正常内容，保留。
-const isHidden = (id: string) => !id.includes("/") && /^(readme|index)$/i.test(fileStemOf(id));
 
 const items: Item[] = notes
-  .filter((n) => !isHidden(n.id))
+  .filter((n) => n.id !== "_hidden" && !isTemplateResidue(n.id) && !isHidden(n.id, HIDDEN))
   .map((n) => {
     const title = noteTitle(n.id, n.body);
     return { slug: noteIdToSlug(n.id), title, category: categoryOf(n.id, title) };
   })
+  .filter((it) => it.category !== "hidden")
   .sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title, "zh"));
 
 const groups = new Map<string, Item[]>();
@@ -31,14 +34,14 @@ const orderedGroups = [...groups.entries()].sort(
 const labelOf = noteCategoryLabel;
 ---
 
-<BaseLayout title="笔记与文档" description="CSS、浏览器、工程化——从 Obsidian 同步而来的前端知识库。" active="notes">
+<BaseLayout title="笔记与文档" description="前端、后端、Python · Agent、浏览器自动化——从 Obsidian 同步而来的知识库。" active="notes">
   <div class="wrap">
     <section class="head">
       <p class="mono-label rise">笔记 · {items.length} 篇</p>
       <h1 class="display rise">笔记与文档</h1>
       <p class="lede rise">
         从 <a href="https://github.com/ShallowDr1Am/myObsidian" target="_blank" rel="noopener">Obsidian 知识库</a>自动同步而来，
-        每次 push 都会重新构建。分类按 Obsidian 目录推断。
+        每次 push 都会重新构建。按阅读主题分五类；TODO 与面试准备类不展示。
       </p>
     </section>
 

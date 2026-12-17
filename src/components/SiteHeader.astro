@@ -13,14 +13,17 @@ interface Props {
   active?: "index" | "design" | "notes" | "about";
   nav: NavItem[];
 }
+import LogoFlower from "./LogoFlower.astro";
+
 const { active, nav } = Astro.props;
 ---
 
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" href={nav[0].href} aria-label="返回首页">
+      <LogoFlower />
       <span class="name">Zhou Yongqiang</span>
-      <span class="role">设计工程师</span>
+      <span class="role">全干工程师</span>
     </a>
     <div class="right">
       <nav class="links" aria-label="主导航">
@@ -51,7 +54,9 @@ const { active, nav } = Astro.props;
     box-shadow: 0 12px 30px -24px rgba(20, 23, 32, 0.35);
   }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: nowrap; }
-  .brand { display: inline-flex; align-items: baseline; gap: 10px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; }
+  .brand .name { align-self: center; }
+  .brand .role { align-self: center; }
 
   .brand .name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
   .brand .role { font-size: var(--text-sm); color: var(--ink-3); font-weight: 400; }

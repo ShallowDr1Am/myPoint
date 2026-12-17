@@ -85,18 +85,61 @@ export function dirOf(id: string): string {
 }
 
 /**
- * 笔记分类 = id 的第一段目录名（小写）。
- * 顶层文件（没有目录）按文件名 + 标题关键字兜底；都猜不出就归 "note"。
+ * 笔记分类：按阅读心智分 5 类，不再 1:1 跟 Obsidian 目录。
+ * 规则：先按一级目录查表；目录没命中或要细分时，再按标题关键词。
  */
-export function categoryOf(id: string, title: string): string {
+const DIR_CATEGORY: Record<string, NoteCategory> = {
+  css: "frontend", javascript: "frontend", browser: "frontend",
+  infra: "backend", server: "backend", go: "backend",
+  agent: "python",
+};
+const KEYWORD_CATEGORY: [RegExp, NoteCategory][] = [
+  [/cdp|browser-use|playwright|自动化|devtools/i, "automation"],
+  [/sse|流式/i, "frontend"],
+  [/todo|待办|技能树|面试题|评分卡/i, "hidden"], // 这类默认隐藏，可通过白名单放行
+];
+export type NoteCategory = "frontend" | "automation" | "backend" | "python" | "other" | "hidden";
+
+export function categoryOf(id: string, title: string): NoteCategory {
   const segs = id.replace(/\.(md|mdx)$/i, "").split("/").filter(Boolean);
-  if (segs.length > 1) return slugSegment(segs[0]).toLowerCase(); // 有目录：一级目录即分类
-  const t = `${fileStemOf(id)} ${title}`.toLowerCase();
-  if (/bfc|盒模型|文档流|css|布局|浮动|定位/.test(t)) return "css";
-  if (/事件循环|promise|async|task|js|javascript/.test(t)) return "javascript";
-  if (/浏览器|url|跨域|进程|线程|标签|缓存|渲染/.test(t)) return "browser";
-  if (/\bgo\b/.test(t)) return "go";
-  return "note";
+  const t = `${fileStemOf(id)} ${title}`;
+  // 关键词优先（它能把 browser/ 里的 CDP 精确捞出来）
+  for (const [re, cat] of KEYWORD_CATEGORY) if (re.test(t)) return cat;
+  if (segs.length > 1) return DIR_CATEGORY[slugSegment(segs[0]).toLowerCase()] ?? "other";
+  return "other";
+}
+
+/** 笔记分类的中文标签 */
+export const NOTE_CATEGORY_LABEL: Record<string, string> = {
+  frontend: "前端",
+  automation: "浏览器自动化",
+  backend: "后端",
+  python: "Python · Agent",
+  other: "其他",
+  hidden: "隐藏",
+};
+export const NOTE_CATEGORY_ORDER = ["frontend", "automation", "backend", "python", "other"];
+export function noteCategoryLabel(category: string): string {
+  return NOTE_CATEGORY_LABEL[category] ?? category;
+}
+
+/**
+ * 隐藏名单：notes/_hidden.md 里每行一个文件名（不含 .md）或一段路径。
+ * 匹配到的笔记：列表里不出现、分类计数不含、但直接访问 URL 仍可打开（不是删除）。
+ * 想放行某篇：从文件里删掉那行即可。
+ */
+export function parseHiddenList(md: string | undefined): string[] {
+  if (!md) return [];
+  return md
+    .split("\n")
+    .map((l) => l.replace(/^[-*\s]+/, "").replace(/`/g, "").trim())
+    .filter((l) => l && !l.startsWith("#") && !l.startsWith("<!--"))
+    .map((l) => l.replace(/\.md$/i, ""));
+}
+export function isHidden(id: string, hidden: string[]): boolean {
+  const stem = fileStemOf(id);
+  const noExt = id.replace(/\.(md|mdx)$/i, "");
+  return hidden.some((h) => noExt === h || noExt.endsWith("/" + h) || stem === h || noExt.startsWith(h + "/"));
 }
 
 /** Craft Lab 实验类型的中文标签（frontmatter 里保留英文枚举值） */
@@ -111,23 +154,3 @@ export function labKindLabel(kind: string): string {
   return LAB_KIND_LABEL[kind] ?? kind;
 }
 
-/** 笔记分类的中文标签（= Obsidian 的一级目录名） */
-export const NOTE_CATEGORY_LABEL: Record<string, string> = {
-  css: "CSS",
-  javascript: "JavaScript",
-  browser: "浏览器",
-  go: "Go",
-  infra: "基础设施",
-  agent: "Agent",
-  server: "服务端",
-  ideas: "想法",
-  demos: "示例",
-  engineering: "工程化",
-  note: "其他",
-};
-export const NOTE_CATEGORY_ORDER = [
-  "css", "javascript", "browser", "infra", "server", "agent", "go", "ideas", "demos", "engineering", "note",
-];
-export function noteCategoryLabel(category: string): string {
-  return NOTE_CATEGORY_LABEL[category] ?? category;
-}

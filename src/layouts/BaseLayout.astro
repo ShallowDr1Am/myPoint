@@ -14,10 +14,10 @@ interface Props {
 }
 
 const SITE_NAME = "Zhou Yongqiang";
-const SITE_TAGLINE = "设计工程师 · 用工程的精度，做有温度的界面";
+const SITE_TAGLINE = "正在成为 AI 时代下的一个接口 · 全干工程师";
 
 const { title, description = SITE_TAGLINE, active, head } = Astro.props;
-const pageTitle = title === SITE_NAME ? `${SITE_NAME} — 设计工程师` : `${title} · ${SITE_NAME}`;
+const pageTitle = title === SITE_NAME ? `${SITE_NAME} — AI 时代下的一个接口` : `${title} · ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 
 interface NavItem {

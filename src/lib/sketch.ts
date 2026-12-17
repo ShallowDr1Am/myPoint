@@ -158,3 +158,43 @@ export function hachureBox(seed = 91): SvgPath[] {
     {},
   );
 }
+
+/* ============================================================
+   Logo 旁的小花（viewBox 0 0 120 120）—— 六瓣，DeepSeek 的弯水滴形
+   ============================================================ */
+const PETAL_D = "M0,0 C-13,-15 -14,-33 -7,-47 C-4,-53 0,-56 3,-57 C7,-55 10,-53 11,-50 C13,-42 12,-32 9,-24 C6,-14 3,-6 0,0 Z";
+
+/** 返回按出现顺序排好的 path 组：茎 → 6 瓣（描边+填充）→ 花心。每条带 delay 信息 */
+export interface SketchStroke { d: string; stroke: string; strokeWidth: number; fill: string; kind: "stroke" | "fill"; delay: number; }
+
+export function logoFlower(seed = 101): { groups: { cls: string; transform: string; paths: SketchStroke[] }[] } {
+  const cx = 60, cy = 52;
+  const B = (s: number, o: Opts = {}): Opts => ({ roughness: 0.8, bowing: 0.6, strokeWidth: 1.5, seed: s, stroke: C.ink, ...o });
+  const conv = (d: unknown, kind: "stroke" | "fill", delay: number): SketchStroke[] =>
+    (rc as any).toPaths(d).map((p: any) => ({
+      d: p.d,
+      stroke: p.stroke && p.stroke !== "none" ? p.stroke : "none",
+      strokeWidth: p.strokeWidth ?? 1.5,
+      fill: kind === "fill" ? (p.fill ?? "none") : "none",
+      kind,
+      delay,
+    }));
+  const groups: { cls: string; transform: string; paths: SketchStroke[] }[] = [];
+  // 茎
+  groups.push({ cls: "stem", transform: "", paths: conv(rc.path(`M${cx},${cy + 4} L${cx},${cy + 46}`, B(seed, { stroke: C.ink3, strokeWidth: 1.6 })), "stroke", 0) });
+  // 六瓣
+  for (let i = 0; i < 6; i++) {
+    const fill = rc.path(PETAL_D, { ...B(seed + 10 + i), stroke: "none", fill: "#dbe7fe", fillStyle: "solid", fillWeight: 1 });
+    const stroke = rc.path(PETAL_D, B(seed + 30 + i));
+    groups.push({
+      cls: `petal p${i + 1}`,
+      transform: `translate(${cx} ${cy}) rotate(${60 * i})`,
+      paths: [...conv(fill, "fill", 800 + i * 150), ...conv(stroke, "stroke", 800 + i * 150)],
+    });
+  }
+  // 花心
+  const cf = rc.circle(cx, cy, 12, { ...B(seed + 20, { fill: "#3b82f6", fillStyle: "solid", fillWeight: 1 }), stroke: "none", roughness: 0.5 });
+  const cs = rc.circle(cx, cy, 12, B(seed + 21, { roughness: 0.6 }));
+  groups.push({ cls: "center", transform: "", paths: [...conv(cf, "fill", 1700), ...conv(cs, "stroke", 1700)] });
+  return { groups };
+}
