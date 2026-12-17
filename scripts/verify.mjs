@@ -19,8 +19,8 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const NOTES_BASELINE = 70;
-const REQUIRED_GROUPS = ["infra", "agent", "server", "browser", "css", "javascript"];
+const NOTES_BASELINE = 65; // 72 篇 − 5 篇隐藏 = 67；留 2 篇余量
+const REQUIRED_GROUPS = ["frontend", "backend", "python", "automation", "other"];
 const base = process.argv[2]?.replace(/\/$/, "") ?? "";
 const isLocal = !base;
 
